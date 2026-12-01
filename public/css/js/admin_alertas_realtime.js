@@ -162,5 +162,5 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Iniciar monitoreo en tiempo real cada 1,5 segundos
     verificarNuevasAlertas();
-    setInterval(verificarNuevasAlertas, 1500);
+    setInterval(verificarNuevasAlertas, 2000);
 });
