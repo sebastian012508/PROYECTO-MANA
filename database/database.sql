@@ -148,3 +148,15 @@ CREATE TABLE IF NOT EXISTS reportes_transito (
     CONSTRAINT reportes_transito_ubicacion_fk FOREIGN KEY (id_ubicacion)
         REFERENCES ubicaciones(id_ubicacion) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+INSERT IGNORE INTO vehiculos (codigo_vehiculo, placa, tamano, modelo, color, imagen, capacidad, disponibilidad, categoria) VALUES
+('VEH-001', '6043-EHX', 'Mediano', 'Toyota BZ5', 'Plata', 'public/img/vehiculos/veh_toyota_bz5.jpg', '6 pasajeros', 'En uso', 'Vehículo Liviano'),
+('VEH-002', '5897-OLK', 'Mediano', 'Mazda EZ60', 'Azul oscuro', 'public/img/vehiculos/veh_mazda_ez60.jpg', '5 pasajeros', 'En uso', 'Vehículo Liviano'),
+('VEH-003', '1376-NHY', 'Pequeño', 'Toyota RAV 4 - 2014', 'Plata', 'public/img/vehiculos/veh_toyota_rav4.jpg', '5 pasajeros', 'Mantenimiento', 'Vehículo Liviano'),
+('VEH-004', '4321-HYG', 'Mediano', 'TOYOTA 2026', 'Negro', 'public/img/vehiculos/veh_toyota_hilux.jpg', '6 pasajeros', 'En uso', 'Vehículo Liviano'),
+('VEH-005', '5218-KTR', 'Grande', 'Ford Ranger Wildtrak 2023', 'Naranja', 'public/img/vehiculos/veh_ford_ranger.jpg', '5 pasajeros', 'Disponible', 'Vehículo Liviano'),
+('VEH-006', '4790-PLB', 'Mediano', 'Hyundai Tucson 2022', 'Plata', 'public/img/vehiculos/veh_hyundai_tucson.jpg', '5 pasajeros', 'Disponible', 'Vehículo Liviano'),
+('VEH-007', '6135-GZD', 'Mediano', 'Kia Sportage 2023', 'Blanco', 'public/img/vehiculos/veh_kia_sportage.jpg', '5 pasajeros', 'Disponible', 'Vehículo Liviano'),
+('VEH-008', '3982-HNM', 'Grande', 'Nissan Frontier 2022', 'Rojo', 'public/img/vehiculos/veh_nissan_frontier.jpg', '5 pasajeros', 'Mantenimiento', 'Vehículo Liviano'),
+('VEH-009', '2467-SWC', 'Grande', 'Mercedes-Benz Sprinter 2019', 'Blanco', 'public/img/vehiculos/veh_mercedes_sprinter.jpg', '15 pasajeros', 'Disponible', 'Minibús / Van');
