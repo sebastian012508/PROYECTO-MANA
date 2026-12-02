@@ -22,7 +22,6 @@ if (container) {
   renderer.toneMappingExposure = 1.2;
   container.appendChild(renderer.domElement);
 
-  // Iluminación
   scene.add(new THREE.AmbientLight(0xffffff, 1.4));
 
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
@@ -43,7 +42,6 @@ if (container) {
   const loader = new GLTFLoader();
   let carModel = null;
 
-  // Prueba automáticamente las rutas más comunes en arquitectura MVC
   const posiblesRutas = [
     'public/models/wrecked_car.glb',
     './public/models/wrecked_car.glb',
@@ -76,7 +74,6 @@ if (container) {
       },
       undefined,
       () => {
-        // Si falla esta ruta, intenta con la siguiente
         intentarCargar(indice + 1);
       }
     );

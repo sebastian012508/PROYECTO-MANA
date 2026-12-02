@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../../config/app.php';
 
-/** Comunicación PHP -> API Flask. */
 class DetectorController
 {
     public function estado(): string

@@ -13,7 +13,6 @@ $pageTitle = 'Panel administrador';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos Neón exclusivos para el panel administrador -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/admin_neon.css">
 
 <style>
@@ -25,7 +24,6 @@ require __DIR__ . '/../layouts/header.php';
     }
 </style>
 
-<!-- Contenedor flotante derecho para notificaciones de somnolencia en tiempo real -->
 <div id="contenedor-notificaciones-realtime"
      data-endpoint="api_alertas_realtime.php"
      style="position: fixed; right: 20px; top: 82px; width: 350px; max-width: calc(100vw - 32px); z-index: 1080;">
@@ -67,7 +65,6 @@ require __DIR__ . '/../layouts/header.php';
           aria-controls="collapseSesionesRecientes"
           id="btnToggleSesiones">
    <span id="textoToggleSesiones">Ocultar lista</span>
-   <!-- Bootstrap Icon: chevron-down -->
    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-chevron-down chevron-icon" viewBox="0 0 16 16">
     <path fill-rule="evenodd" d="M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
    </svg>
@@ -115,7 +112,6 @@ require __DIR__ . '/../layouts/header.php';
 </div>
 
 <script>
-// Cambiar etiqueta del botón al desplegar o contraer Sesiones recientes
 const collapseSesiones = document.getElementById('collapseSesionesRecientes');
 const textoToggleSesiones = document.getElementById('textoToggleSesiones');
 if (collapseSesiones && textoToggleSesiones) {
@@ -127,7 +123,6 @@ if (collapseSesiones && textoToggleSesiones) {
     });
 }
 
-// Buscador rápido dentro de la tabla de sesiones
 document.getElementById('filtroSesionesRecientes')?.addEventListener('input', function () {
     const filtro = this.value.toLowerCase().trim();
     document.querySelectorAll('#tablaSesionesRecientes tbody tr').forEach(fila => {

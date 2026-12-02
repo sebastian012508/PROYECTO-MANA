@@ -1,5 +1,4 @@
 <?php
-/** Consultas y escrituras del panel de administración. */
 class AdminModel
 {
     public function __construct(private PDO $db) {}
@@ -27,64 +26,85 @@ class AdminModel
     public function conductores(): array
     {
         return $this->db->query(
-            "SELECT id_usuario, nombre, usuario, correo, tipo_licencia, activo, fecha_creacion
-             FROM usuarios WHERE rol = 'CONDUCTOR' ORDER BY nombre"
+            "SELECT u.id_usuario, u.nombre, u.nombres, u.apellido_paterno, u.apellido_materno,
+                    u.usuario, u.correo, u.celular, u.id_departamento, d.nombre AS departamento,
+                    u.direccion, u.tipo_licencia, u.activo, u.fecha_creacion
+             FROM usuarios u
+             LEFT JOIN departamentos d ON d.id_departamento = u.id_departamento
+             WHERE u.rol = 'CONDUCTOR'
+             ORDER BY u.apellido_paterno, u.nombres"
         )->fetchAll();
     }
 
+    public function departamentos(): array
+    {
+        return $this->db->query(
+            'SELECT id_departamento, nombre FROM departamentos ORDER BY id_departamento'
+        )->fetchAll();
+    }
+
+    public function nombresDeUsuario(): array
+    {
+        return $this->db->query('SELECT usuario FROM usuarios')->fetchAll(PDO::FETCH_COLUMN);
+    }
+
     public function insertarConductor(
-        string $nombre,
+        array $persona,
         string $usuario,
-        ?string $correo,
         ?string $tipoLicencia,
         string $password
     ): void {
         $st = $this->db->prepare(
-            "INSERT INTO usuarios (nombre, usuario, correo, tipo_licencia, password_hash, rol)
-             VALUES (?, ?, ?, ?, ?, 'CONDUCTOR')"
+            "INSERT INTO usuarios
+                (nombres, apellido_paterno, apellido_materno, usuario, correo, celular,
+                 id_departamento, direccion, tipo_licencia, password_hash, rol)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CONDUCTOR')"
         );
-        $st->execute([$nombre, $usuario, $correo, $tipoLicencia, password_hash($password, PASSWORD_DEFAULT)]);
+        $st->execute([
+            $persona['nombres'],
+            $persona['apellido_paterno'],
+            $persona['apellido_materno'],
+            $usuario,
+            $persona['correo'],
+            $persona['celular'],
+            $persona['id_departamento'],
+            $persona['direccion'],
+            $tipoLicencia,
+            password_hash($password, PASSWORD_DEFAULT),
+        ]);
     }
 
     public function actualizarConductor(
         int $idUsuario,
-        string $nombre,
+        array $persona,
         string $usuario,
-        ?string $correo,
         ?string $tipoLicencia,
         int $activo,
         ?string $nuevaPassword = null
     ): bool {
-        if ($nuevaPassword !== null && $nuevaPassword !== '') {
-            $st = $this->db->prepare(
-                "UPDATE usuarios
-                 SET nombre = ?, usuario = ?, correo = ?, tipo_licencia = ?, activo = ?, password_hash = ?
-                 WHERE id_usuario = ? AND rol = 'CONDUCTOR'"
-            );
-            return $st->execute([
-                $nombre,
-                $usuario,
-                $correo,
-                $tipoLicencia,
-                $activo,
-                password_hash($nuevaPassword, PASSWORD_DEFAULT),
-                $idUsuario,
-            ]);
-        }
-
-        $st = $this->db->prepare(
-            "UPDATE usuarios
-             SET nombre = ?, usuario = ?, correo = ?, tipo_licencia = ?, activo = ?
-             WHERE id_usuario = ? AND rol = 'CONDUCTOR'"
-        );
-        return $st->execute([
-            $nombre,
+        $campos = 'nombres = ?, apellido_paterno = ?, apellido_materno = ?, usuario = ?, correo = ?,
+                   celular = ?, id_departamento = ?, direccion = ?, tipo_licencia = ?, activo = ?';
+        $valores = [
+            $persona['nombres'],
+            $persona['apellido_paterno'],
+            $persona['apellido_materno'],
             $usuario,
-            $correo,
+            $persona['correo'],
+            $persona['celular'],
+            $persona['id_departamento'],
+            $persona['direccion'],
             $tipoLicencia,
             $activo,
-            $idUsuario,
-        ]);
+        ];
+
+        if ($nuevaPassword !== null && $nuevaPassword !== '') {
+            $campos .= ', password_hash = ?';
+            $valores[] = password_hash($nuevaPassword, PASSWORD_DEFAULT);
+        }
+
+        $valores[] = $idUsuario;
+        $st = $this->db->prepare("UPDATE usuarios SET $campos WHERE id_usuario = ? AND rol = 'CONDUCTOR'");
+        return $st->execute($valores);
     }
 
     public function cambiarEstadoUsuario(int $idUsuario, int $activo): ?array
@@ -103,11 +123,6 @@ class AdminModel
         return $user;
     }
 
-    /**
-     * Verifica la contraseña de la cuenta a eliminar y la borra por completo de la base de datos.
-     *
-     * @return array{ok: bool, mensaje: string, usuario?: string, correo?: ?string}
-     */
     public function eliminarConductorConPassword(int $idUsuario, string $passwordCuenta): array
     {
         $stSelect = $this->db->prepare(
@@ -130,7 +145,6 @@ class AdminModel
         try {
             $this->db->beginTransaction();
 
-            // 1. Eliminar alertas asociadas a las sesiones del conductor (si existen tablas hijas sin CASCADE)
             $stAlertas = $this->db->prepare(
                 "DELETE a FROM alertas a
                  INNER JOIN sesiones s ON s.id_sesion = a.id_sesion
@@ -138,19 +152,15 @@ class AdminModel
             );
             $stAlertas->execute([$idUsuario]);
 
-            // 2. Eliminar sesiones del conductor
             $stSesiones = $this->db->prepare("DELETE FROM sesiones WHERE id_usuario = ?");
             $stSesiones->execute([$idUsuario]);
 
-            // 3. Liberar vehículo asignado si el esquema tiene id_conductor / id_usuario en vehiculos
             try {
                 $stVeh = $this->db->prepare("UPDATE vehiculos SET id_conductor = NULL WHERE id_conductor = ?");
                 $stVeh->execute([$idUsuario]);
             } catch (PDOException $ignored) {
-                // Si la columna tiene otro nombre o no existe en vehiculos, continuar
             }
 
-            // 4. Eliminar definitivamente el usuario
             $stDelUser = $this->db->prepare("DELETE FROM usuarios WHERE id_usuario = ? AND rol = 'CONDUCTOR'");
             $stDelUser->execute([$idUsuario]);
 

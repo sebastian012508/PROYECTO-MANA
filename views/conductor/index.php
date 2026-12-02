@@ -17,7 +17,6 @@ $pageTitle = 'Panel conductor';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos Neón exclusivos para el panel del conductor -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/conductor_neon.css">
 
 <div class="conductor-neon-scope">
@@ -150,7 +149,6 @@ require __DIR__ . '/../layouts/header.php';
 })();
 </script>
 <script>
-// Compartir ubicación con el administrador (se envía cada INTERVALO_MS).
 (function () {
     const INTERVALO_MS = 15000;
     const btn = document.getElementById('btn-ubicacion');
@@ -213,7 +211,6 @@ require __DIR__ . '/../layouts/header.php';
 
     btn.addEventListener('click', () => { watchId === null ? iniciar() : detener(); });
 
-    // Si lo tenía activado antes de recargar la página, se reanuda solo.
     try { if (localStorage.getItem('vigia_compartir') === '1') iniciar(); } catch (e) {}
 })();
 </script>

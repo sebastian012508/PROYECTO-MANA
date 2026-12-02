@@ -12,7 +12,6 @@ header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 $ultimoId = isset($_GET['ultimo_id']) ? (int)$_GET['ultimo_id'] : -1;
 
 try {
-    // Primera carga: devolver solo el ID máximo actual para no disparar alertas viejas
     if ($ultimoId < 0) {
         $maxId = (int)$pdo->query("SELECT COALESCE(MAX(id_alerta), 0) FROM alertas")->fetchColumn();
         $totalAlertas = (int)$pdo->query("SELECT COUNT(*) FROM alertas")->fetchColumn();
@@ -26,7 +25,6 @@ try {
         exit;
     }
 
-    // Detectar columnas reales de la tabla alertas para evitar error 500 por nombres distintos
     $columnasAlertas = $pdo->query("DESCRIBE alertas")->fetchAll(PDO::FETCH_COLUMN);
 
     $colFecha = null;

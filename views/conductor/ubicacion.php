@@ -1,11 +1,9 @@
 <?php
-// Endpoint: el conductor envía su ubicación (JSON por POST).
 require_once __DIR__ . '/../../app/helpers/auth.php';
 require_role('CONDUCTOR');
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../app/models/UbicacionModel.php';
 
-// Por si auth.php no inició la sesión
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
@@ -43,7 +41,6 @@ $precision = (isset($datos['precision']) && is_numeric($datos['precision']))
     ? (float)$datos['precision']
     : null;
 
-// Evita saturar la base si alguien envía demasiado seguido (mínimo 5 s entre envíos).
 $ahora = time();
 if (isset($_SESSION['ult_ubicacion']) && ($ahora - (int)$_SESSION['ult_ubicacion']) < 5) {
     responder(429, false, 'Demasiado rápido, espera unos segundos.');
@@ -51,7 +48,6 @@ if (isset($_SESSION['ult_ubicacion']) && ($ahora - (int)$_SESSION['ult_ubicacion
 
 try {
     (new UbicacionModel($pdo))->guardar((int)$_SESSION['id_usuario'], $lat, $lng, $precision);
-    // Se marca el tiempo solo si el guardado fue exitoso
     $_SESSION['ult_ubicacion'] = $ahora;
     responder(200, true, 'Ubicación guardada.');
 } catch (PDOException $e) {

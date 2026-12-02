@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Botón de ojo para mostrar / ocultar contraseña
     const inputPassword = document.getElementById('password');
     const btnToggle     = document.getElementById('btn-toggle-password');
     const ojoAbrir      = document.getElementById('icono-ojo-abrir');
@@ -14,7 +13,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 2. Contador regresivo en tiempo real para bloqueo temporal
     const spanContador = document.getElementById('contador-bloqueo');
     if (!spanContador) return;
 
@@ -32,10 +30,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return min + ' min ' + (seg < 10 ? '0' : '') + seg + ' s';
     }
 
-    // Mostrar formato inicial inmediatamente
     spanContador.textContent = formatearTiempo(segundos);
 
-    // Calcular hora exacta de fin para que no se desfase si cambian de pestaña
     const finTimestamp = Date.now() + (segundos * 1000);
 
     const intervalo = setInterval(function () {

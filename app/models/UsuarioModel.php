@@ -1,5 +1,4 @@
 <?php
-/** Consultas de autenticación. */
 class UsuarioModel
 {
     public function __construct(private PDO $db) {}

@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/HistorialModel.php';
 
-/** Controlador de las consultas del historial del conductor. */
 class HistorialController
 {
     public function __construct(private HistorialModel $model) {}

@@ -1,5 +1,4 @@
 <?php
-/** Acceso a las tablas sesiones y alertas. */
 class HistorialModel
 {
     public function __construct(private PDO $db) {}
@@ -24,8 +23,6 @@ class HistorialModel
     public function sesionesDeUsuario(int $idUsuario, int $limite = 100): array
     {
         $limite = max(1, min($limite, 500));
-        // LIMIT no se enlaza de forma portable en todas las versiones de MariaDB;
-        // el valor se limita y convierte a entero antes de incorporarlo.
         $sql = 'SELECT id_sesion, fecha_inicio, fecha_fin, duracion_segundos,
                        cantidad_alertas, estado
                 FROM sesiones

@@ -6,9 +6,7 @@ require_once __DIR__ . '/../../config/app.php';
 $pageTitle = 'Mapa de conductores';
 require __DIR__ . '/../layouts/header.php';
 ?>
-<!-- Leaflet (el header compartido no tiene espacio para CSS extra, por eso va aquí) -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<!-- Estilos Neón Negro y Verde Neón exclusivos para mapa.php -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/admin_neon.css">
 
 <div class="admin-neon-green">
@@ -42,9 +40,9 @@ require __DIR__ . '/../layouts/header.php';
 (function () {
     const URL_DATOS = 'ubicaciones.php';
     const REFRESCO_MS = 10000;
-    const ACTIVO_SEG = 120; // más de 2 min sin enviar = "sin señal"
+    const ACTIVO_SEG = 120;
+    const ALERTA_SEG = 120;
 
-    // Centro inicial: La Paz, Bolivia (se reajusta cuando llegan conductores)
     const mapa = L.map('mapa').setView([-16.5, -68.15], 12);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
@@ -83,14 +81,17 @@ require __DIR__ . '/../layouts/header.php';
                 const id = String(c.id_usuario);
                 const lat = Number(c.latitud);
                 const lng = Number(c.longitud);
-                if (!isFinite(lat) || !isFinite(lng)) return; // omite datos inválidos
+                if (!isFinite(lat) || !isFinite(lng)) return;
 
                 vistos.add(id);
                 const segundos = Number(c.segundos) || 0;
                 const activo = segundos <= ACTIVO_SEG;
-                const color = activo ? '#00ff88' : '#8a94a6';
+                const segAlerta = c.segundos_alerta === null || c.segundos_alerta === undefined ? null : Number(c.segundos_alerta);
+                const enAlerta = segAlerta !== null && segAlerta <= ALERTA_SEG;
+                const color = enAlerta ? '#ff3b3b' : (activo ? '#00ff88' : '#8a94a6');
                 const pos = [lat, lng];
-                const detalle = esc(c.nombre) + '<br>Última señal: ' + hace(segundos);
+                const detalle = esc(c.nombre) + '<br>Última señal: ' + hace(segundos) +
+                    (enAlerta ? '<br><strong style="color:#ff3b3b">Alerta de somnolencia ' + hace(segAlerta) + '</strong>' : '');
                 const ruta = (Array.isArray(c.ruta) && c.ruta.length) ? c.ruta : [pos];
                 puntosValidos.push(pos);
 
@@ -109,7 +110,7 @@ require __DIR__ . '/../layouts/header.php';
                 item.type = 'button';
                 item.className = 'btn btn-light text-start border';
                 item.innerHTML = '<span class="fw-bold">' + esc(c.nombre) + '</span><br>' +
-                    '<span class="small" style="color:' + color + '">' + (activo ? '● En línea' : '● Sin señal') + '</span>' +
+                    '<span class="small" style="color:' + color + '">' + (enAlerta ? '● Alerta de somnolencia' : (activo ? '● En línea' : '● Sin señal')) + '</span>' +
                     ' <span class="small muted">· ' + hace(segundos) + '</span>';
                 item.addEventListener('click', () => {
                     mapa.flyTo(pos, 16);
@@ -118,7 +119,6 @@ require __DIR__ . '/../layouts/header.php';
                 lista.appendChild(item);
             });
 
-            // Quita del mapa a los que ya no aparecen en la ventana de tiempo
             Object.keys(marcadores).forEach(id => {
                 if (!vistos.has(id)) {
                     mapa.removeLayer(marcadores[id]);

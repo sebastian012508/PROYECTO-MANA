@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../models/AdminModel.php';
 require_once __DIR__ . '/../helpers/seguridad_login.php';
+require_once __DIR__ . '/../helpers/validar_persona.php';
 
 class AdminController
 {
@@ -27,16 +28,44 @@ class AdminController
         return $this->model->conductores();
     }
 
+    public function nombresDeUsuario(): array
+    {
+        return $this->model->nombresDeUsuario();
+    }
+
+    public function departamentos(): array
+    {
+        return $this->model->departamentos();
+    }
+
+    private function idsDepartamentos(): array
+    {
+        return array_map(static fn($d) => (int)$d['id_departamento'], $this->model->departamentos());
+    }
+
+    private function nombreDepartamento(int $id): string
+    {
+        foreach ($this->model->departamentos() as $d) {
+            if ((int)$d['id_departamento'] === $id) {
+                return (string)$d['nombre'];
+            }
+        }
+        return '';
+    }
+
     public function crearConductor(array $datos): string
     {
-        $nombre       = trim($datos['nombre'] ?? '');
         $usuario      = trim($datos['usuario'] ?? '');
-        $correo       = trim($datos['correo'] ?? '');
         $tipoLicencia = trim($datos['tipo_licencia'] ?? '');
         $password     = $datos['password'] ?? '';
 
-        if ($nombre === '' || $usuario === '') {
-            return 'Completa nombre y usuario.';
+        [$errorPersona, $persona] = validarDatosPersona($datos, $this->idsDepartamentos());
+        if ($errorPersona !== null) {
+            return $errorPersona;
+        }
+
+        if ($usuario === '') {
+            return 'El usuario es obligatorio.';
         }
 
         if ($tipoLicencia === '' || !in_array($tipoLicencia, self::LICENCIAS_PERMITIDAS, true)) {
@@ -48,28 +77,23 @@ class AdminController
             return $errorPassword;
         }
 
-        if ($correo === '') {
-            return 'El correo es obligatorio.';
-        }
-        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-            return 'El correo electrónico no tiene un formato válido.';
-        }
+        $correo = $persona['correo'];
+
         try {
-            $this->model->insertarConductor(
-                $nombre,
-                $usuario,
-                $correo,
-                $tipoLicencia,
-                $password
-            );
+            $this->model->insertarConductor($persona, $usuario, $tipoLicencia, $password);
 
             $asunto = 'Tu cuenta en MANA fue creada';
 
-            $texto = "Hola " . $nombre . ", tu cuenta de conductor en MANA fue creada.\n\n";
+            $texto = "Hola " . $persona['nombres'] . ", tu cuenta de conductor en MANA fue creada.\n\n";
             $texto .= "Estos son tus datos para iniciar sesión:\n\n";
-            $texto .= "Nombre: " . $nombre . "\n";
+            $texto .= "Nombre(s): " . $persona['nombres'] . "\n";
+            $texto .= "Apellido paterno: " . $persona['apellido_paterno'] . "\n";
+            $texto .= "Apellido materno: " . $persona['apellido_materno'] . "\n";
             $texto .= "Usuario: " . $usuario . "\n";
             $texto .= "Correo: " . $correo . "\n";
+            $texto .= "Celular: " . $persona['celular'] . "\n";
+            $texto .= "Departamento: " . $this->nombreDepartamento($persona['id_departamento']) . "\n";
+            $texto .= "Dirección: " . $persona['direccion'] . "\n";
             $texto .= "Tipo de licencia: " . $tipoLicencia . "\n";
             $texto .= "Contraseña: " . $password . "\n";
 
@@ -83,16 +107,14 @@ class AdminController
             }
         } catch (PDOException $e) {
             error_log('[VIGIA ADMIN] ' . $e->getMessage());
-            return 'No se pudo crear. El usuario o correo podría estar registrado.';
+            return 'No se pudo crear. El usuario, el correo o el celular ya están registrados.';
         }
     }
 
     public function editarConductor(array $datos): string
     {
         $idUsuario    = (int)($datos['id_usuario'] ?? 0);
-        $nombre       = trim($datos['nombre'] ?? '');
         $usuario      = trim($datos['usuario'] ?? '');
-        $correo       = trim($datos['correo'] ?? '');
         $tipoLicencia = trim($datos['tipo_licencia'] ?? '');
         $activo       = ((int)($datos['activo'] ?? 1)) === 1 ? 1 : 0;
         $password     = $datos['password'] ?? '';
@@ -100,11 +122,15 @@ class AdminController
         if ($idUsuario <= 0) {
             return 'Identificador de conductor no válido.';
         }
-        if ($nombre === '' || $usuario === '' || $correo === '') {
-            return 'Nombre, usuario y correo son obligatorios.';
+
+        [$errorPersona, $persona] = validarDatosPersona($datos, $this->idsDepartamentos());
+        if ($errorPersona !== null) {
+            return $errorPersona;
         }
-        if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-            return 'El correo electrónico no tiene un formato válido.';
+        $correo = $persona['correo'];
+
+        if ($usuario === '') {
+            return 'El usuario es obligatorio.';
         }
         if ($tipoLicencia !== '' && !in_array($tipoLicencia, self::LICENCIAS_PERMITIDAS, true)) {
             return 'Selecciona un tipo de licencia válido.';
@@ -120,9 +146,8 @@ class AdminController
         try {
             $this->model->actualizarConductor(
                 $idUsuario,
-                $nombre,
+                $persona,
                 $usuario,
-                $correo,
                 $tipoLicencia !== '' ? $tipoLicencia : null,
                 $activo,
                 $password !== '' ? $password : null
@@ -136,7 +161,7 @@ class AdminController
             return 'Datos del conductor actualizados correctamente.';
         } catch (PDOException $e) {
             error_log('[VIGIA ADMIN EDIT] ' . $e->getMessage());
-            return 'No se pudo actualizar. Verifica que el usuario o correo no pertenezcan a otra cuenta.';
+            return 'No se pudo actualizar. Verifica que el usuario, el correo o el celular no pertenezcan a otra cuenta.';
         }
     }
 

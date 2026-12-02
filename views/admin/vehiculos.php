@@ -9,7 +9,6 @@ $vehiculoModel = new VehiculoModel($pdo);
 $error = '';
 $exito = '';
 
-// Valores permitidos para los campos de selección
 $categoriasPermitidas = [
     'Carga Pesada',
     'Transporte Interdepartamental',
@@ -28,7 +27,6 @@ $disponibilidadesPermitidas = [
     'Mantenimiento',
 ];
 
-// Valores por defecto del formulario
 $formData = [
     'codigo_vehiculo' => '',
     'placa'           => '',
@@ -41,7 +39,6 @@ $formData = [
     'id_conductor'    => '',
 ];
 
-// Mensajes de éxito tras la redirección
 if (isset($_GET['registrado']) && $_GET['registrado'] === '1') {
     $exito = 'Vehículo registrado correctamente.';
 } elseif (isset($_GET['asignado']) && $_GET['asignado'] === '1') {
@@ -91,7 +88,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Uno de los valores seleccionados no es válido.';
         }
 
-        // Procesar subida opcional de imagen del vehículo
         if ($error === '' && isset($_FILES['imagen']) && $_FILES['imagen']['error'] !== UPLOAD_ERR_NO_FILE) {
             $archivo = $_FILES['imagen'];
             if ($archivo['error'] !== UPLOAD_ERR_OK) {
@@ -165,7 +161,6 @@ $pageTitle = 'Gestión de Vehículos';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos Neón estáticos con predominio rosa neón -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/admin_neon.css">
 
 <div class="admin-neon-pink">

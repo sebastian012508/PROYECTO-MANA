@@ -1,8 +1,4 @@
 <?php
-/**
- * Plantilla HTML del PDF de eventos (la convierte Dompdf).
- * Variables: $reporte, $etiquetaUsuario, $nombreUsuario
- */
 if (!isset($reporte, $etiquetaUsuario, $nombreUsuario)) {
     http_response_code(404);
     exit;

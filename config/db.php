@@ -1,9 +1,8 @@
 <?php
-// La base definida en database/database.sql se llama sistema_somnolencia.
 $DB_HOST = '127.0.0.1';
 $DB_NAME = 'sistema_somnolencia';
 $DB_USER = 'root';
-$DB_PASS = ''; // Cambia si tu usuario MariaDB tiene contraseña.
+$DB_PASS = '';
 
 try {
     $pdo = new PDO(

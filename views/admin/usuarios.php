@@ -23,12 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $users = $controller->conductores();
+$usuariosOcupados = $controller->nombresDeUsuario();
 $licencias = AdminController::LICENCIAS_PERMITIDAS;
+$departamentos = $controller->departamentos();
+$patronNombre = "\p{L}+(?:[ '\-]\p{L}+)*";
 $pageTitle = 'Conductores';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos Neón estáticos (solo colores, sin animaciones) -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/admin_neon.css">
 
 <div class="admin-neon-static">
@@ -45,9 +47,31 @@ require __DIR__ . '/../layouts/header.php';
 <div class="row g-4">
  <div class="col-lg-4"><div class="card panel-card p-4"><h5>Registrar conductor</h5><form method="post">
   <input type="hidden" name="accion" value="crear">
-  <label class="form-label">Nombre completo</label><input class="form-control mb-3" name="nombre" required>
-  <label class="form-label">Usuario</label><input class="form-control mb-3" name="usuario" required>
-  <label class="form-label">Correo (obligatorio)</label><input class="form-control mb-3" type="email" name="correo" required>
+  <label class="form-label" for="crear_nombres">Nombre(s)</label>
+  <input id="crear_nombres" class="form-control mb-3" name="nombres" maxlength="80" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras autocomplete="off" required>
+  <div class="row g-2">
+   <div class="col-sm-6">
+    <label class="form-label" for="crear_apellido_paterno">Apellido paterno</label>
+    <input id="crear_apellido_paterno" class="form-control mb-3" name="apellido_paterno" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras autocomplete="off" required>
+   </div>
+   <div class="col-sm-6">
+    <label class="form-label" for="crear_apellido_materno">Apellido materno</label>
+    <input id="crear_apellido_materno" class="form-control mb-3" name="apellido_materno" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras autocomplete="off" required>
+   </div>
+  </div>
+  <label class="form-label" for="crear_usuario">Usuario</label><input id="crear_usuario" class="form-control mb-3" name="usuario" maxlength="50" autocomplete="off" required>
+  <label class="form-label" for="crear_departamento">Departamento donde vive</label>
+  <select id="crear_departamento" class="form-select mb-3" name="id_departamento" required>
+    <option value="">Selecciona el departamento...</option>
+    <?php foreach ($departamentos as $d): ?>
+      <option value="<?= (int)$d['id_departamento'] ?>"><?= htmlspecialchars($d['nombre']) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <label class="form-label" for="crear_direccion">Dirección (zona, calle y número)</label>
+  <input id="crear_direccion" class="form-control mb-3" name="direccion" minlength="5" maxlength="200" placeholder="Ej. Zona Sopocachi, calle Ecuador #123" required>
+  <label class="form-label" for="crear_celular">Celular</label>
+  <input id="crear_celular" class="form-control mb-3" name="celular" inputmode="numeric" maxlength="8" pattern="[67][0-9]{7}" title="8 dígitos que empiecen con 6 o 7." placeholder="Ej. 71234567" data-celular required>
+  <label class="form-label" for="crear_correo">Correo electrónico</label><input id="crear_correo" class="form-control mb-3" type="email" name="correo" maxlength="120" required>
   <label class="form-label">Tipo de licencia</label>
   <select class="form-select mb-3" name="tipo_licencia" required>
     <option value="">Selecciona categoría...</option>
@@ -85,12 +109,13 @@ require __DIR__ . '/../layouts/header.php';
   <button class="btn btn-vigia w-100" type="submit">Crear cuenta</button>
  </form></div></div>
 
- <div class="col-lg-8"><div class="card panel-card p-4"><h5>Usuarios registrados</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Licencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ <div class="col-lg-8"><div class="card panel-card p-4"><h5>Usuarios registrados</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Nombre</th><th>Usuario</th><th>Contacto</th><th>Vive en</th><th>Licencia</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
  <?php foreach ($users as $u): ?>
   <tr>
    <td><?= htmlspecialchars($u['nombre']) ?></td>
    <td><?= htmlspecialchars($u['usuario']) ?></td>
-   <td><?= htmlspecialchars($u['correo'] ?? '—') ?></td>
+   <td><?= htmlspecialchars($u['correo'] ?? '—') ?><br><span class="small muted"><?= htmlspecialchars($u['celular'] ?? 'Sin celular') ?></span></td>
+   <td><?= htmlspecialchars($u['departamento'] ?? 'Sin registrar') ?><?php if (!empty($u['direccion'])): ?><br><span class="small muted"><?= htmlspecialchars($u['direccion']) ?></span><?php endif; ?></td>
    <td><?= htmlspecialchars($u['tipo_licencia'] ?? 'Sin registrar') ?></td>
    <td><?= $u['activo'] ? 'Activo' : '<span class="text-danger fw-bold">Bloqueado / Inactivo</span>' ?></td>
    <td>
@@ -100,9 +125,14 @@ require __DIR__ . '/../layouts/header.php';
               data-bs-toggle="modal"
               data-bs-target="#modalEditarConductor"
               data-id="<?= (int)$u['id_usuario'] ?>"
-              data-nombre="<?= htmlspecialchars($u['nombre']) ?>"
+              data-nombres="<?= htmlspecialchars($u['nombres'] ?? '') ?>"
+              data-apellido-paterno="<?= htmlspecialchars($u['apellido_paterno'] ?? '') ?>"
+              data-apellido-materno="<?= htmlspecialchars($u['apellido_materno'] ?? '') ?>"
               data-usuario="<?= htmlspecialchars($u['usuario']) ?>"
               data-correo="<?= htmlspecialchars($u['correo'] ?? '') ?>"
+              data-celular="<?= htmlspecialchars($u['celular'] ?? '') ?>"
+              data-departamento="<?= (int)($u['id_departamento'] ?? 0) ?>"
+              data-direccion="<?= htmlspecialchars($u['direccion'] ?? '') ?>"
               data-licencia="<?= htmlspecialchars($u['tipo_licencia'] ?? '') ?>"
               data-activo="<?= (int)$u['activo'] ?>">
         Editar
@@ -133,11 +163,10 @@ require __DIR__ . '/../layouts/header.php';
    </td>
   </tr>
  <?php endforeach; ?>
- <?php if (!$users): ?><tr><td colspan="6" class="text-center muted">No hay conductores registrados.</td></tr><?php endif; ?>
+ <?php if (!$users): ?><tr><td colspan="8" class="text-center muted">No hay conductores registrados.</td></tr><?php endif; ?>
  </tbody></table></div></div></div>
 </div>
 
-<!-- MODAL PARA EDITAR CONDUCTOR -->
 <div class="modal fade" id="modalEditarConductor" tabindex="-1" aria-labelledby="modalEditarConductorLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content panel-card border border-info">
@@ -152,18 +181,50 @@ require __DIR__ . '/../layouts/header.php';
 
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label" for="edit_nombre">Nombre completo</label>
-            <input type="text" id="edit_nombre" name="nombre" class="form-control" required>
+            <label class="form-label" for="edit_nombres">Nombre(s)</label>
+            <input type="text" id="edit_nombres" name="nombres" class="form-control" maxlength="80" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras required>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-sm-6 mb-3">
+              <label class="form-label" for="edit_apellido_paterno">Apellido paterno</label>
+              <input type="text" id="edit_apellido_paterno" name="apellido_paterno" class="form-control" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras required>
+            </div>
+            <div class="col-sm-6 mb-3">
+              <label class="form-label" for="edit_apellido_materno">Apellido materno</label>
+              <input type="text" id="edit_apellido_materno" name="apellido_materno" class="form-control" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras required>
+            </div>
           </div>
 
           <div class="mb-3">
             <label class="form-label" for="edit_usuario">Usuario</label>
-            <input type="text" id="edit_usuario" name="usuario" class="form-control" required>
+            <input type="text" id="edit_usuario" name="usuario" class="form-control" maxlength="50" required>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-sm-6 mb-3">
+              <label class="form-label" for="edit_celular">Celular</label>
+              <input type="text" id="edit_celular" name="celular" class="form-control" inputmode="numeric" maxlength="8" pattern="[67][0-9]{7}" title="8 dígitos que empiecen con 6 o 7." data-celular required>
+            </div>
+            <div class="col-sm-6 mb-3">
+              <label class="form-label" for="edit_departamento">Departamento</label>
+              <select id="edit_departamento" name="id_departamento" class="form-select" required>
+                <option value="">Selecciona...</option>
+                <?php foreach ($departamentos as $d): ?>
+                  <option value="<?= (int)$d['id_departamento'] ?>"><?= htmlspecialchars($d['nombre']) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="edit_direccion">Dirección (zona, calle y número)</label>
+            <input type="text" id="edit_direccion" name="direccion" class="form-control" minlength="5" maxlength="200" required>
           </div>
 
           <div class="mb-3">
             <label class="form-label" for="edit_correo">Correo electrónico</label>
-            <input type="email" id="edit_correo" name="correo" class="form-control" required>
+            <input type="email" id="edit_correo" name="correo" class="form-control" maxlength="120" required>
           </div>
 
           <div class="mb-3">
@@ -223,7 +284,6 @@ require __DIR__ . '/../layouts/header.php';
   </div>
 </div>
 
-<!-- MODAL PARA ELIMINAR CONDUCTOR DEFINITIVAMENTE -->
 <div class="modal fade" id="modalEliminarConductor" tabindex="-1" aria-labelledby="modalEliminarConductorLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content panel-card border border-danger">
@@ -285,6 +345,9 @@ require __DIR__ . '/../layouts/header.php';
 </div>
 
 <script src="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/js/admin_password_toggle.js"></script>
+<script src="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/js/validar_persona.js"></script>
 <script src="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/js/admin_editar_usuario.js"></script>
+<script>window.usuariosOcupados = <?= json_encode(array_values($usuariosOcupados), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
+<script src="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/js/admin_sugerir_usuario.js"></script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // Función reutilizable para alternar visibilidad de contraseña (botón ojo)
     function configurarOjo(idInput, idBoton, idAbrir, idCerrar) {
         const input  = document.getElementById(idInput);
         const btn    = document.getElementById(idBoton);
@@ -16,16 +15,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Configurar ojo en modal Editar y modal Eliminar
     configurarOjo('edit_password', 'btn-toggle-password-edit', 'icono-ojo-abrir-edit', 'icono-ojo-cerrar-edit');
     configurarOjo('delete_password_confirmacion', 'btn-toggle-password-delete', 'icono-ojo-abrir-delete', 'icono-ojo-cerrar-delete');
 
-    // 1. Cargar datos en el modal de Edición
     const botonesEditar = document.querySelectorAll('.btn-editar-conductor');
     const campoId       = document.getElementById('edit_id_usuario');
-    const campoNombre   = document.getElementById('edit_nombre');
+    const campoNombres  = document.getElementById('edit_nombres');
+    const campoPaterno  = document.getElementById('edit_apellido_paterno');
+    const campoMaterno  = document.getElementById('edit_apellido_materno');
     const campoUsuario  = document.getElementById('edit_usuario');
     const campoCorreo   = document.getElementById('edit_correo');
+    const campoCelular  = document.getElementById('edit_celular');
+    const campoDepto    = document.getElementById('edit_departamento');
+    const campoDireccion = document.getElementById('edit_direccion');
     const campoLicencia = document.getElementById('edit_tipo_licencia');
     const campoActivo   = document.getElementById('edit_activo');
     const inputPassEdit = document.getElementById('edit_password');
@@ -35,9 +37,17 @@ document.addEventListener('DOMContentLoaded', function () {
     botonesEditar.forEach(function (btn) {
         btn.addEventListener('click', function () {
             if (campoId) campoId.value = btn.getAttribute('data-id') || '';
-            if (campoNombre) campoNombre.value = btn.getAttribute('data-nombre') || '';
+            if (campoNombres) campoNombres.value = btn.getAttribute('data-nombres') || '';
+            if (campoPaterno) campoPaterno.value = btn.getAttribute('data-apellido-paterno') || '';
+            if (campoMaterno) campoMaterno.value = btn.getAttribute('data-apellido-materno') || '';
             if (campoUsuario) campoUsuario.value = btn.getAttribute('data-usuario') || '';
             if (campoCorreo) campoCorreo.value = btn.getAttribute('data-correo') || '';
+            if (campoCelular) campoCelular.value = btn.getAttribute('data-celular') || '';
+            if (campoDepto) {
+                const depto = btn.getAttribute('data-departamento') || '';
+                campoDepto.value = depto === '0' ? '' : depto;
+            }
+            if (campoDireccion) campoDireccion.value = btn.getAttribute('data-direccion') || '';
             if (campoLicencia) campoLicencia.value = btn.getAttribute('data-licencia') || '';
             if (campoActivo) campoActivo.value = btn.getAttribute('data-activo') || '1';
 
@@ -50,7 +60,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 2. Cargar datos en el modal de Eliminación definitiva
     const botonesEliminar   = document.querySelectorAll('.btn-eliminar-conductor');
     const delCampoId        = document.getElementById('delete_id_usuario');
     const delSpanCuenta     = document.getElementById('delete_nombre_cuenta');
