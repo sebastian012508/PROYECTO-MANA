@@ -88,7 +88,6 @@ require __DIR__ . '/../layouts/header.php';
                 return coords;
             }
         } catch (e) {
-            // Si OSRM no responde, se usa línea directa
         }
         return fallback;
     }
@@ -100,7 +99,6 @@ require __DIR__ . '/../layouts/header.php';
         });
         rutasPorUsuario = mapaRutas;
 
-        // Elimina capas de rutas ya finalizadas
         Object.keys(capasRutaDesignada).forEach(id => {
             if (!mapaRutas[id]) {
                 const capa = capasRutaDesignada[id];
@@ -111,7 +109,6 @@ require __DIR__ . '/../layouts/header.php';
             }
         });
 
-        // Dibuja o actualiza rutas activas
         for (const id of Object.keys(mapaRutas)) {
             const r = mapaRutas[id];
             const oLat = Number(r.origen_lat);

@@ -15,50 +15,117 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    configurarOjo('edit_password', 'btn-toggle-password-edit', 'icono-ojo-abrir-edit', 'icono-ojo-cerrar-edit');
     configurarOjo('delete_password_confirmacion', 'btn-toggle-password-delete', 'icono-ojo-abrir-delete', 'icono-ojo-cerrar-delete');
 
-    const botonesEditar = document.querySelectorAll('.btn-editar-conductor');
-    const campoId       = document.getElementById('edit_id_usuario');
-    const campoNombres  = document.getElementById('edit_nombres');
-    const campoPaterno  = document.getElementById('edit_apellido_paterno');
-    const campoMaterno  = document.getElementById('edit_apellido_materno');
-    const campoUsuario  = document.getElementById('edit_usuario');
-    const campoCorreo   = document.getElementById('edit_correo');
-    const campoCelular  = document.getElementById('edit_celular');
-    const campoDepto    = document.getElementById('edit_departamento');
-    const campoDireccion = document.getElementById('edit_direccion');
-    const campoLicencia = document.getElementById('edit_tipo_licencia');
-    const campoActivo   = document.getElementById('edit_activo');
-    const inputPassEdit = document.getElementById('edit_password');
-    const ojoAbrirEdit  = document.getElementById('icono-ojo-abrir-edit');
-    const ojoCerrarEdit = document.getElementById('icono-ojo-cerrar-edit');
+    const formulario    = document.getElementById('form-conductor');
+    const tarjeta       = document.getElementById('tarjeta-form-conductor');
+    const titulo        = document.getElementById('titulo-form-conductor');
+    const campoAccion   = document.getElementById('form_accion');
+    const campoId       = document.getElementById('form_id_usuario');
+    const campoNombres  = document.getElementById('crear_nombres');
+    const campoPaterno  = document.getElementById('crear_apellido_paterno');
+    const campoMaterno  = document.getElementById('crear_apellido_materno');
+    const campoUsuario  = document.getElementById('crear_usuario');
+    const campoCorreo   = document.getElementById('crear_correo');
+    const campoCelular  = document.getElementById('crear_celular');
+    const campoDepto    = document.getElementById('crear_departamento');
+    const campoDireccion = document.getElementById('crear_direccion');
+    const campoLicencia = document.getElementById('crear_tipo_licencia');
+    const bloqueEstado  = document.getElementById('bloque_estado');
+    const campoActivo   = document.getElementById('crear_activo');
+    const campoPassword = document.getElementById('password_conductor');
+    const labelPassword = document.getElementById('label_password');
+    const ayudaPassword = document.getElementById('ayuda_password');
+    const btnEnviar     = document.getElementById('btn-enviar-conductor');
+    const btnCancelar   = document.getElementById('btn-cancelar-edicion');
+    const ojoAbrir      = document.getElementById('icono-ojo-abrir-admin');
+    const ojoCerrar     = document.getElementById('icono-ojo-cerrar-admin');
 
-    botonesEditar.forEach(function (btn) {
+    if (!formulario) return;
+
+    const textoAyudaCrear = ayudaPassword ? ayudaPassword.innerHTML : '';
+
+    function limpiarPassword() {
+        if (campoPassword) {
+            campoPassword.value = '';
+            campoPassword.type = 'password';
+        }
+        if (ojoAbrir) ojoAbrir.classList.remove('d-none');
+        if (ojoCerrar) ojoCerrar.classList.add('d-none');
+    }
+
+    function avisarCambioUsuario(editando) {
+        if (campoUsuario) campoUsuario.dispatchEvent(new Event('input', { bubbles: true }));
+        if (campoNombres) campoNombres.dispatchEvent(new Event('input', { bubbles: true }));
+        const caja = formulario.querySelector('.sugerencias-usuario');
+        if (caja) caja.classList.toggle('d-none', editando);
+    }
+
+    function modoCrear() {
+        formulario.reset();
+        campoAccion.value = 'crear';
+        campoId.value = '';
+        delete formulario.dataset.usuarioOriginal;
+        titulo.textContent = 'Registrar conductor';
+        btnEnviar.textContent = 'Crear cuenta';
+        btnCancelar.classList.add('d-none');
+        bloqueEstado.classList.add('d-none');
+        campoActivo.disabled = true;
+        campoPassword.required = true;
+        labelPassword.textContent = 'Contraseña segura';
+        ayudaPassword.innerHTML = textoAyudaCrear;
+        tarjeta.classList.remove('border', 'border-info');
+        document.querySelectorAll('.btn-editar-conductor').forEach(function (b) {
+            b.classList.remove('active');
+        });
+        limpiarPassword();
+        avisarCambioUsuario(false);
+    }
+
+    function modoEditar(btn) {
+        const dato = function (nombre) { return btn.getAttribute(nombre) || ''; };
+
+        campoAccion.value = 'editar';
+        campoId.value = dato('data-id');
+        campoNombres.value = dato('data-nombres');
+        campoPaterno.value = dato('data-apellido-paterno');
+        campoMaterno.value = dato('data-apellido-materno');
+        campoUsuario.value = dato('data-usuario');
+        campoCorreo.value = dato('data-correo');
+        campoCelular.value = dato('data-celular');
+        const depto = dato('data-departamento');
+        campoDepto.value = depto === '0' ? '' : depto;
+        campoDireccion.value = dato('data-direccion');
+        campoLicencia.value = dato('data-licencia');
+        campoActivo.value = dato('data-activo') || '1';
+        formulario.dataset.usuarioOriginal = dato('data-usuario').toLowerCase();
+
+        titulo.textContent = 'Editar conductor';
+        btnEnviar.textContent = 'Guardar cambios';
+        btnCancelar.classList.remove('d-none');
+        bloqueEstado.classList.remove('d-none');
+        campoActivo.disabled = false;
+        campoPassword.required = false;
+        labelPassword.textContent = 'Nueva contraseña (opcional)';
+        ayudaPassword.textContent = 'Déjalo en blanco si no deseas cambiar la contraseña actual del conductor.';
+        tarjeta.classList.add('border', 'border-info');
+        document.querySelectorAll('.btn-editar-conductor').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+        });
+        limpiarPassword();
+        avisarCambioUsuario(true);
+
+        tarjeta.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        campoNombres.focus({ preventScroll: true });
+    }
+
+    document.querySelectorAll('.btn-editar-conductor').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            if (campoId) campoId.value = btn.getAttribute('data-id') || '';
-            if (campoNombres) campoNombres.value = btn.getAttribute('data-nombres') || '';
-            if (campoPaterno) campoPaterno.value = btn.getAttribute('data-apellido-paterno') || '';
-            if (campoMaterno) campoMaterno.value = btn.getAttribute('data-apellido-materno') || '';
-            if (campoUsuario) campoUsuario.value = btn.getAttribute('data-usuario') || '';
-            if (campoCorreo) campoCorreo.value = btn.getAttribute('data-correo') || '';
-            if (campoCelular) campoCelular.value = btn.getAttribute('data-celular') || '';
-            if (campoDepto) {
-                const depto = btn.getAttribute('data-departamento') || '';
-                campoDepto.value = depto === '0' ? '' : depto;
-            }
-            if (campoDireccion) campoDireccion.value = btn.getAttribute('data-direccion') || '';
-            if (campoLicencia) campoLicencia.value = btn.getAttribute('data-licencia') || '';
-            if (campoActivo) campoActivo.value = btn.getAttribute('data-activo') || '1';
-
-            if (inputPassEdit) {
-                inputPassEdit.value = '';
-                inputPassEdit.type = 'password';
-            }
-            if (ojoAbrirEdit) ojoAbrirEdit.classList.remove('d-none');
-            if (ojoCerrarEdit) ojoCerrarEdit.classList.add('d-none');
+            modoEditar(btn);
         });
     });
+
+    if (btnCancelar) btnCancelar.addEventListener('click', modoCrear);
 
     const botonesEliminar   = document.querySelectorAll('.btn-eliminar-conductor');
     const delCampoId        = document.getElementById('delete_id_usuario');

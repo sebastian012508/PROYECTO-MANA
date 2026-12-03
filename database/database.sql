@@ -160,3 +160,21 @@ INSERT IGNORE INTO vehiculos (codigo_vehiculo, placa, tamano, modelo, color, ima
 ('VEH-007', '6135-GZD', 'Mediano', 'Kia Sportage 2023', 'Blanco', 'public/img/vehiculos/veh_kia_sportage.jpg', '5 pasajeros', 'Disponible', 'Vehículo Liviano'),
 ('VEH-008', '3982-HNM', 'Grande', 'Nissan Frontier 2022', 'Rojo', 'public/img/vehiculos/veh_nissan_frontier.jpg', '5 pasajeros', 'Mantenimiento', 'Vehículo Liviano'),
 ('VEH-009', '2467-SWC', 'Grande', 'Mercedes-Benz Sprinter 2019', 'Blanco', 'public/img/vehiculos/veh_mercedes_sprinter.jpg', '15 pasajeros', 'Disponible', 'Minibús / Van');
+
+CREATE TABLE IF NOT EXISTS rutas_conductor (
+    id_ruta INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    origen_lat DECIMAL(10, 7) NOT NULL,
+    origen_lng DECIMAL(10, 7) NOT NULL,
+    destino_lat DECIMAL(10, 7) NOT NULL,
+    destino_lng DECIMAL(10, 7) NOT NULL,
+    distancia_km DECIMAL(8, 2) DEFAULT NULL,
+    duracion_min DECIMAL(8, 2) DEFAULT NULL,
+    estado ENUM('EN_CURSO', 'FINALIZADA') NOT NULL DEFAULT 'EN_CURSO',
+    fecha_inicio DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_fin DATETIME DEFAULT NULL,
+    INDEX idx_ruta_usuario_estado (id_usuario, estado),
+    CONSTRAINT fk_ruta_usuario FOREIGN KEY (id_usuario)
+        REFERENCES usuarios (id_usuario)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

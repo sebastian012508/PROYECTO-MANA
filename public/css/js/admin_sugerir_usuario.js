@@ -95,7 +95,8 @@
 
         function revisarUsuario() {
             const valor = campoUsuario.value.trim().toLowerCase();
-            if (valor !== '' && ocupados.has(valor)) {
+            const propio = formulario.dataset.usuarioOriginal || '';
+            if (valor !== '' && valor !== propio && ocupados.has(valor)) {
                 aviso.textContent = 'Ese usuario ya existe. Elige otro o usa una sugerencia.';
                 campoUsuario.setCustomValidity('Ese usuario ya existe.');
             } else {
