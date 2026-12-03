@@ -171,17 +171,27 @@ require __DIR__ . '/../layouts/header.php';
           <?php endforeach; ?>
         </select>
 
-        <div class="row g-2 mb-1">
-          <?php foreach (['anverso' => 'Licencia (anverso)', 'reverso' => 'Licencia (reverso)'] as $lado => $textoLado): ?>
-          <div class="col-12">
-            <label class="form-label" for="licencia_<?= $lado ?>"><?= $textoLado ?> <span class="text-danger">*</span></label>
-            <input id="licencia_<?= $lado ?>" class="form-control mb-1" type="file" name="licencia_<?= $lado ?>" accept="image/jpeg,image/png,image/webp" data-vista-licencia="vista_<?= $lado ?>" required>
-            <div class="small text-danger mb-2">Campo obligatorio</div>
-            <img id="vista_<?= $lado ?>" class="d-none w-100 rounded mb-3" style="max-height:140px;object-fit:contain;background:rgba(255,255,255,0.06)" alt="Vista previa de la licencia (<?= $lado ?>)">
+        <span class="form-label d-block">Fotos de tu licencia <span class="text-danger">*</span></span>
+        <div class="row g-2">
+          <?php foreach (['anverso' => 'Anverso', 'reverso' => 'Reverso'] as $lado => $textoLado): ?>
+          <div class="col-6">
+            <label class="subir-licencia" for="licencia_<?= $lado ?>">
+              <input id="licencia_<?= $lado ?>" class="subir-licencia-input" type="file" name="licencia_<?= $lado ?>" accept="image/jpeg,image/png,image/webp" data-vista-licencia="<?= $lado ?>" required>
+              <img id="vista_<?= $lado ?>" class="subir-licencia-vista" alt="Vista previa de la licencia (<?= $lado ?>)">
+              <span class="subir-licencia-vacio">
+                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/>
+                  <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/>
+                </svg>
+                <span class="subir-licencia-titulo"><?= $textoLado ?></span>
+                <span class="subir-licencia-ayuda">Toca para subir la foto</span>
+              </span>
+            </label>
+            <div class="subir-licencia-estado" id="estado_<?= $lado ?>">Campo obligatorio</div>
           </div>
           <?php endforeach; ?>
         </div>
-        <div class="small muted mb-4">Sube una foto clara de cada lado de tu licencia. Formatos JPG, PNG o WEBP, máximo <?= $maxFotoMb ?> MB por foto.</div>
+        <div class="small muted mt-2 mb-4">Sube una foto clara de cada lado de tu licencia. JPG, PNG o WEBP, máximo <?= $maxFotoMb ?> MB por foto.</div>
 
         <button class="btn btn-vigia w-100 btn-lg" type="submit">Enviar solicitud</button>
       </form>
@@ -195,24 +205,48 @@ require __DIR__ . '/../layouts/header.php';
 <script src="../../public/css/js/validar_persona.js"></script>
 <script>
 document.querySelectorAll('[data-vista-licencia]').forEach(function (campo) {
-    const vista = document.getElementById(campo.dataset.vistaLicencia);
+    const lado = campo.dataset.vistaLicencia;
+    const caja = campo.closest('.subir-licencia');
+    const vista = document.getElementById('vista_' + lado);
+    const estado = document.getElementById('estado_' + lado);
     const maximo = <?= $maxFotoMb ?> * 1024 * 1024;
+
+    function mostrarEstado(texto, clase) {
+        estado.textContent = texto;
+        estado.classList.remove('es-listo', 'es-error');
+        if (clase) estado.classList.add(clase);
+    }
+
     campo.addEventListener('change', function () {
         const archivo = campo.files && campo.files[0];
         campo.setCustomValidity('');
-        if (vista.src) URL.revokeObjectURL(vista.src);
+        if (vista.getAttribute('src')) URL.revokeObjectURL(vista.src);
         vista.removeAttribute('src');
-        vista.classList.add('d-none');
-        if (!archivo) return;
+        caja.classList.remove('con-foto', 'con-error');
+        if (!archivo) {
+            mostrarEstado('Campo obligatorio');
+            return;
+        }
         if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type)) {
             campo.setCustomValidity('Solo se permiten imágenes JPG, PNG o WEBP.');
+            caja.classList.add('con-error');
+            mostrarEstado('Solo JPG, PNG o WEBP', 'es-error');
+            campo.reportValidity();
         } else if (archivo.size > maximo) {
             campo.setCustomValidity('La foto supera los <?= $maxFotoMb ?> MB.');
+            caja.classList.add('con-error');
+            mostrarEstado('Supera los <?= $maxFotoMb ?> MB', 'es-error');
+            campo.reportValidity();
         } else {
             vista.src = URL.createObjectURL(archivo);
-            vista.classList.remove('d-none');
+            caja.classList.add('con-foto');
+            mostrarEstado('Foto lista ✓', 'es-listo');
         }
-        campo.reportValidity();
+    });
+
+    campo.addEventListener('invalid', function () {
+        caja.classList.add('con-error');
+        if (!campo.files || !campo.files.length) mostrarEstado('Campo obligatorio', 'es-error');
     });
 });
 </script>
