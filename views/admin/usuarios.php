@@ -5,6 +5,10 @@ require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../app/controllers/AdminController.php';
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
 $controller = new AdminController(new AdminModel($pdo));
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -22,6 +26,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $msg = $controller->crearConductor($_POST);
     }
 }
+
+$prellenado = [];
+if (isset($_GET['desde_solicitud']) && !empty($_SESSION['solicitud_aprobada_prellenado']) && is_array($_SESSION['solicitud_aprobada_prellenado'])) {
+    $prellenado = $_SESSION['solicitud_aprobada_prellenado'];
+    unset($_SESSION['solicitud_aprobada_prellenado']);
+    if ($msg === '') {
+        $msg = 'Solicitud #' . (int)($prellenado['id_solicitud'] ?? 0) . ' aprobada. Completa el usuario y la contraseña para crear la cuenta.';
+    }
+}
+
 $users = $controller->conductores();
 $usuariosOcupados = $controller->nombresDeUsuario();
 $licencias = AdminController::LICENCIAS_PERMITIDAS;
@@ -45,18 +59,22 @@ require __DIR__ . '/../layouts/header.php';
 
 <?php if ($msg): ?><div class="alert alert-info"><?= htmlspecialchars($msg) ?></div><?php endif; ?>
 <div class="row g-4">
- <div class="col-lg-4"><div class="card panel-card p-4"><h5>Registrar conductor</h5><form method="post">
+ <div class="col-lg-4">
+  <div class="mb-2">
+    <a href="solicitudes.php" class="btn btn-outline-info btn-sm w-100">Ver solicitudes</a>
+  </div>
+  <div class="card panel-card p-4"><h5>Registrar conductor</h5><form method="post">
   <input type="hidden" name="accion" value="crear">
   <label class="form-label" for="crear_nombres">Nombre(s)</label>
-  <input id="crear_nombres" class="form-control mb-3" name="nombres" maxlength="80" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras autocomplete="off" required>
+  <input id="crear_nombres" class="form-control mb-3" name="nombres" maxlength="80" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras value="<?= htmlspecialchars($prellenado['nombres'] ?? '') ?>" autocomplete="off" required>
   <div class="row g-2">
    <div class="col-sm-6">
     <label class="form-label" for="crear_apellido_paterno">Apellido paterno</label>
-    <input id="crear_apellido_paterno" class="form-control mb-3" name="apellido_paterno" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras autocomplete="off" required>
+    <input id="crear_apellido_paterno" class="form-control mb-3" name="apellido_paterno" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras value="<?= htmlspecialchars($prellenado['apellido_paterno'] ?? '') ?>" autocomplete="off" required>
    </div>
    <div class="col-sm-6">
     <label class="form-label" for="crear_apellido_materno">Apellido materno</label>
-    <input id="crear_apellido_materno" class="form-control mb-3" name="apellido_materno" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras autocomplete="off" required>
+    <input id="crear_apellido_materno" class="form-control mb-3" name="apellido_materno" maxlength="60" pattern="<?= htmlspecialchars($patronNombre) ?>" title="Solo letras, sin números ni símbolos." data-solo-letras value="<?= htmlspecialchars($prellenado['apellido_materno'] ?? '') ?>" autocomplete="off" required>
    </div>
   </div>
   <label class="form-label" for="crear_usuario">Usuario</label><input id="crear_usuario" class="form-control mb-3" name="usuario" maxlength="50" autocomplete="off" required>
@@ -64,19 +82,19 @@ require __DIR__ . '/../layouts/header.php';
   <select id="crear_departamento" class="form-select mb-3" name="id_departamento" required>
     <option value="">Selecciona el departamento...</option>
     <?php foreach ($departamentos as $d): ?>
-      <option value="<?= (int)$d['id_departamento'] ?>"><?= htmlspecialchars($d['nombre']) ?></option>
+      <option value="<?= (int)$d['id_departamento'] ?>" <?= ((int)($prellenado['id_departamento'] ?? 0) === (int)$d['id_departamento']) ? 'selected' : '' ?>><?= htmlspecialchars($d['nombre']) ?></option>
     <?php endforeach; ?>
   </select>
   <label class="form-label" for="crear_direccion">Dirección (zona, calle y número)</label>
-  <input id="crear_direccion" class="form-control mb-3" name="direccion" minlength="5" maxlength="200" placeholder="Ej. Zona Sopocachi, calle Ecuador #123" required>
+  <input id="crear_direccion" class="form-control mb-3" name="direccion" minlength="5" maxlength="200" placeholder="Ej. Zona Sopocachi, calle Ecuador #123" value="<?= htmlspecialchars($prellenado['direccion'] ?? '') ?>" required>
   <label class="form-label" for="crear_celular">Celular</label>
-  <input id="crear_celular" class="form-control mb-3" name="celular" inputmode="numeric" maxlength="8" pattern="[67][0-9]{7}" title="8 dígitos que empiecen con 6 o 7." placeholder="Ej. 71234567" data-celular required>
-  <label class="form-label" for="crear_correo">Correo electrónico</label><input id="crear_correo" class="form-control mb-3" type="email" name="correo" maxlength="120" required>
+  <input id="crear_celular" class="form-control mb-3" name="celular" inputmode="numeric" maxlength="8" pattern="[67][0-9]{7}" title="8 dígitos que empiecen con 6 o 7." placeholder="Ej. 71234567" data-celular value="<?= htmlspecialchars($prellenado['celular'] ?? '') ?>" required>
+  <label class="form-label" for="crear_correo">Correo electrónico</label><input id="crear_correo" class="form-control mb-3" type="email" name="correo" maxlength="120" value="<?= htmlspecialchars($prellenado['correo'] ?? '') ?>" required>
   <label class="form-label">Tipo de licencia</label>
   <select class="form-select mb-3" name="tipo_licencia" required>
     <option value="">Selecciona categoría...</option>
     <?php foreach ($licencias as $lic): ?>
-      <option value="<?= htmlspecialchars($lic) ?>"><?= htmlspecialchars($lic) ?></option>
+      <option value="<?= htmlspecialchars($lic) ?>" <?= (($prellenado['tipo_licencia'] ?? '') === $lic) ? 'selected' : '' ?>><?= htmlspecialchars($lic) ?></option>
     <?php endforeach; ?>
   </select>
   <label class="form-label" for="password_conductor">Contraseña segura</label>
