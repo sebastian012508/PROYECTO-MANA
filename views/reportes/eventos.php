@@ -38,5 +38,6 @@ $dompdf->setPaper('A4', 'landscape');
 $dompdf->render();
 
 $nombreArchivo = 'eventos_somnolencia_' . str_replace(['/', ':', ' '], ['-', '-', '_'], $reporte['generado']) . '.pdf';
-$dompdf->stream($nombreArchivo, ['Attachment' => true]);
+$verEnLinea = ($_GET['ver'] ?? '') === '1';
+$dompdf->stream($nombreArchivo, ['Attachment' => !$verEnLinea]);
 exit;

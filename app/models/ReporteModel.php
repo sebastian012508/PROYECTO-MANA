@@ -1,5 +1,4 @@
 <?php
-/** Consultas para el reporte de eventos de somnolencia. */
 class ReporteModel
 {
     public function __construct(private PDO $db) {}

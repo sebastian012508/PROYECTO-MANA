@@ -1,6 +1,3 @@
-/* =========================================================================
-   PANEL GENERAL ADMINISTRADOR (views/admin/index.php) - CON ANIMACIÓN EN KPI
-   ========================================================================= */
 body:has(.admin-neon-scope) {
   background: radial-gradient(circle at 85% 15%, #113850 0%, #081b29 50%, #05111b 100%) !important;
   color: #ffffff !important;
@@ -37,7 +34,6 @@ body:has(.admin-neon-scope) .navbar .container {
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35) !important;
 }
 
-/* Animación exclusiva para Conductores (1), Sesiones (2) y Alertas (3) */
 .admin-neon-scope .stat-card {
   cursor: pointer;
   user-select: none;
@@ -109,9 +105,6 @@ body:has(.admin-neon-scope) .navbar .container {
   font-weight: 600;
 }
 
-/* =========================================================================
-   ESTILO ESTÁTICO (SOLO COLORES, SIN ANIMACIONES) PARA views/admin/usuarios.php
-   ========================================================================= */
 body:has(.admin-neon-static) {
   background: radial-gradient(circle at 85% 15%, #113850 0%, #081b29 50%, #05111b 100%) !important;
   color: #ffffff !important;
@@ -143,7 +136,6 @@ body:has(.admin-neon-static) .navbar .container {
   text-shadow: 0 0 12px rgba(28, 226, 255, 0.45);
 }
 
-/* Tarjetas y contenedores sin movimiento ni hover animado */
 .admin-neon-static .card,
 .admin-neon-static .panel-card,
 .admin-neon-static .stat-card {
@@ -156,7 +148,6 @@ body:has(.admin-neon-static) .navbar .container {
   transform: none !important;
 }
 
-/* Formularios e inputs oscuros */
 .admin-neon-static .form-label {
   color: rgba(255, 255, 255, 0.85) !important;
 }
@@ -174,7 +165,6 @@ body:has(.admin-neon-static) .navbar .container {
   box-shadow: 0 0 0 0.2rem rgba(28, 226, 255, 0.2) !important;
 }
 
-/* Botones en celeste neón y rosa neón */
 .admin-neon-static .btn-vigia {
   background: linear-gradient(135deg, #00c4eb 0%, #1ce2ff 100%) !important;
   border: none !important;
@@ -205,7 +195,6 @@ body:has(.admin-neon-static) .navbar .container {
   color: #1ce2ff !important;
 }
 
-/* Tabla oscura estática */
 .admin-neon-static .table {
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
@@ -235,9 +224,6 @@ body:has(.admin-neon-static) .navbar .container {
   font-weight: 600;
 }
 
-/* =========================================================================
-   ESTILO ESTÁTICO CON PREDOMINIO ROSA NEÓN (views/admin/vehiculos.php)
-   ========================================================================= */
 body:has(.admin-neon-pink) {
   background: radial-gradient(circle at 82% 12%, #36132c 0%, #131126 42%, #071624 100%) !important;
   color: #ffffff !important;
@@ -263,7 +249,6 @@ body:has(.admin-neon-pink) .navbar .container {
   color: rgba(255, 255, 255, 0.72) !important;
 }
 
-/* Tarjetas estáticas con borde y brillo sutil rosa neón */
 .admin-neon-pink .card,
 .admin-neon-pink .panel-card {
   background-color: #101d30 !important;
@@ -275,7 +260,6 @@ body:has(.admin-neon-pink) .navbar .container {
   transform: none !important;
 }
 
-/* Formularios e inputs con enfoque en rosa neón */
 .admin-neon-pink .form-label {
   color: rgba(255, 255, 255, 0.88) !important;
 }
@@ -297,7 +281,6 @@ body:has(.admin-neon-pink) .navbar .container {
   box-shadow: 0 0 0 0.2rem rgba(255, 59, 127, 0.25) !important;
 }
 
-/* Botón principal (Guardar Vehículo) en rosa neón vibrante */
 .admin-neon-pink .btn-vigia,
 .admin-neon-pink .btn-success {
   background: linear-gradient(135deg, #ff5e95 0%, #ff3b7f 55%, #e6296b 100%) !important;
@@ -312,7 +295,6 @@ body:has(.admin-neon-pink) .navbar .container {
   filter: brightness(1.08);
 }
 
-/* Tablas oscuras con encabezados rosa neón y filas alternas sutiles */
 .admin-neon-pink .table {
   color: #ffffff !important;
   border-color: rgba(255, 59, 127, 0.16) !important;
@@ -340,15 +322,11 @@ body:has(.admin-neon-pink) .navbar .container {
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
-/* Mantiene el color original de las etiquetas de disponibilidad (Disponible / Mantenimiento / En uso) */
 .admin-neon-pink .badge {
   font-weight: 600;
   padding: 5px 10px;
 }
 
-/* =========================================================================
-   ESTILO NEGRO Y VERDE NEÓN (views/admin/mapa.php)
-   ========================================================================= */
 body:has(.admin-neon-green) {
   background: radial-gradient(circle at 80% 15%, #0b2b19 0%, #050a07 48%, #020403 100%) !important;
   color: #ffffff !important;
@@ -371,13 +349,11 @@ body:has(.admin-neon-green) .navbar .container {
   color: rgba(255, 255, 255, 0.72) !important;
 }
 
-/* Subtítulo "ADMINISTRACIÓN" en verde neón */
 .admin-neon-green .text-success.fw-bold {
   color: #00ff88 !important;
   text-shadow: 0 0 12px rgba(0, 255, 136, 0.55);
 }
 
-/* Paneles del mapa y lista de conductores en negro carbón con borde verde neón */
 .admin-neon-green .panel-card {
   background-color: #080f0b !important;
   border: 1px solid rgba(0, 255, 136, 0.35) !important;
@@ -386,7 +362,6 @@ body:has(.admin-neon-green) .navbar .container {
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75), 0 0 22px rgba(0, 255, 136, 0.1) !important;
 }
 
-/* Botón "Volver al panel" en verde neón */
 .admin-neon-green .btn-outline-secondary {
   border-color: rgba(0, 255, 136, 0.55) !important;
   color: #69ffba !important;
@@ -399,7 +374,6 @@ body:has(.admin-neon-green) .navbar .container {
   font-weight: 600;
 }
 
-/* Botones dinámicos de conductores en la barra lateral (#lista .btn-light) */
 .admin-neon-green #lista .btn-light {
   background-color: #0d1712 !important;
   border: 1px solid rgba(0, 255, 136, 0.28) !important;
@@ -412,7 +386,6 @@ body:has(.admin-neon-green) .navbar .container {
   border-color: #00ff88 !important;
 }
 
-/* Marco del mapa #mapa y popups/tooltips de Leaflet en negro y verde neón */
 .admin-neon-green #mapa {
   border: 1px solid rgba(0, 255, 136, 0.45) !important;
   box-shadow: 0 0 20px rgba(0, 255, 136, 0.14) !important;
@@ -426,7 +399,6 @@ body:has(.admin-neon-green) .navbar .container {
   border: 1px solid #00ff88 !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7) !important;
 }
-/* Botón ojo en campos de contraseña */
 .input-group .btn-outline-secondary {
   border-color: rgba(255, 255, 255, 0.22) !important;
   background-color: rgba(255, 255, 255, 0.06) !important;
@@ -440,7 +412,6 @@ body:has(.admin-neon-green) .navbar .container {
   background-color: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
 }
-/* Lista de conductores junto al mapa: fondo oscuro para que se lean los nombres */
 .admin-neon-green .btn-light {
   background-color: #0d1a12 !important;
   border: 1px solid rgba(0, 255, 136, 0.25) !important;
@@ -453,9 +424,6 @@ body:has(.admin-neon-green) .navbar .container {
   border-color: rgba(0, 255, 136, 0.55) !important;
 }
 
-/* =========================================================================
-   CONDUCTORES (views/admin/usuarios.php): orden y detalles, mismo celeste
-   ========================================================================= */
 .admin-neon-static h1 {
   margin-bottom: 0.35rem;
   letter-spacing: -0.01em;
@@ -471,12 +439,10 @@ body:has(.admin-neon-green) .navbar .container {
   background: rgba(28, 226, 255, 0.08) !important;
 }
 
-/* Los dos recuadros con la misma altura */
 .admin-neon-static .row > [class*="col-"] > .card {
   height: 100%;
 }
 
-/* Título de cada recuadro con línea separadora */
 .admin-neon-static .card h5 {
   font-size: 1.1rem;
   font-weight: 700;
@@ -485,7 +451,6 @@ body:has(.admin-neon-green) .navbar .container {
   border-bottom: 1px solid rgba(28, 226, 255, 0.16);
 }
 
-/* Formulario */
 .admin-neon-static .form-label {
   font-size: 0.85rem;
   margin-bottom: 0.35rem;
@@ -501,7 +466,6 @@ body:has(.admin-neon-green) .navbar .container {
   margin-bottom: 1.1rem !important;
 }
 
-/* Contraseña con el ojo dentro del mismo campo */
 .admin-neon-static .input-group {
   background-color: #091826;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -540,7 +504,6 @@ body:has(.admin-neon-green) .navbar .container {
   color: #1ce2ff;
 }
 
-/* Botón Crear cuenta a todo el ancho */
 .admin-neon-static form > .btn-vigia {
   width: 100%;
   min-height: 46px;
@@ -548,7 +511,6 @@ body:has(.admin-neon-green) .navbar .container {
   margin-top: 0.25rem;
 }
 
-/* Tabla con más espacio y sin cortar nombres */
 .admin-neon-static .table thead th {
   font-size: 0.75rem;
   font-weight: 700;
@@ -581,7 +543,6 @@ body:has(.admin-neon-green) .navbar .container {
   color: #ffffff !important;
 }
 
-/* Botón Desactivar / Habilitar */
 .admin-neon-static .table .btn-sm {
   border-radius: 8px;
   padding: 0.3rem 0.8rem;
@@ -594,15 +555,65 @@ body:has(.admin-neon-green) .navbar .container {
   background: rgba(28, 226, 255, 0.08) !important;
 }
 
-/* Mensaje después de crear o cambiar un conductor */
 .admin-neon-static .alert-info {
   background: rgba(28, 226, 255, 0.1);
   border: 1px solid rgba(28, 226, 255, 0.35);
   color: #c9f6ff;
   border-radius: 12px;
 }
-/* Modal de edición de conductores */
 .admin-neon-static .modal-content.panel-card {
   background-color: #0b1926 !important;
   color: #ffffff !important;
+}
+.admin-neon-scope .btn-outline-secondary {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #e2e8f0 !important;
+}
+
+.admin-neon-scope .btn-outline-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.admin-neon-static .sugerencias-usuario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.6rem 0 1rem;
+}
+
+.admin-neon-static .sugerencias-usuario:empty {
+  display: none;
+}
+
+.admin-neon-static .sugerencias-titulo {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.admin-neon-static .sugerencia-usuario {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 226, 255, 0.45);
+  background: rgba(28, 226, 255, 0.08);
+  color: #9cf3ff;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.admin-neon-static .sugerencia-usuario:hover,
+.admin-neon-static .sugerencia-usuario:focus-visible {
+  background: #1ce2ff;
+  color: #061523;
+}
+
+.admin-neon-static .aviso-usuario {
+  color: #ff8fb4;
+  margin: -0.6rem 0 1rem;
+}
+
+.admin-neon-static .aviso-usuario:empty {
+  display: none;
 }

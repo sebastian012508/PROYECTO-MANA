@@ -23,7 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['ultimo_usuario_login'] = $usuario;
     $usuarioIngresado = $usuario;
 
-    // 1. Comprobar si ya está bloqueado antes de validar contraseña
     $estadoBloqueo = verificarEstadoBloqueo($pdo, $usuario);
 
     if ($estadoBloqueo['bloqueado']) {
@@ -47,7 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
-        // Registrar fallo y aplicar escala: 30s -> 15min -> bloqueo total
         $estadoBloqueo = registrarIntentoFallido($pdo, $usuario);
         $error = $estadoBloqueo['mensaje'];
     }
@@ -63,12 +61,10 @@ $botonAdmin = true;
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- CSS exclusivo del Split Screen -->
-<link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/auth_split.css">
+<link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/auth_split.css?v=<?= filemtime(__DIR__ . '/../../public/css/auth_split.css') ?>">
 
 <div class="split-container auth-login">
 
-  <!-- LADO IZQUIERDO: IMAGEN Y MENSAJE -->
   <div class="split-left" style="background-image: url('https://images.unsplash.com/photo-1788119117647-c5d2a76593dd?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D');">
     <div class="split-left-top">
       <span class="split-marca">MANA</span>
@@ -81,7 +77,6 @@ require __DIR__ . '/../layouts/header.php';
     </div>
   </div>
 
-  <!-- LADO DERECHO: TARJETA DE INICIO DE SESIÓN -->
   <div class="split-right">
     <div class="card panel-card p-4 shadow-sm">
       <h2 class="fw-bold mb-1">Iniciar sesión</h2>

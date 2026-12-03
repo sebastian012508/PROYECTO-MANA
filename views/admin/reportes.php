@@ -5,7 +5,6 @@ require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../config/db.php';
 require_once __DIR__ . '/../../app/controllers/ReporteController.php';
 
-// --- PROCESAR ENVÍO DE REPORTE A TRÁNSITO (AJAX POST) ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'reportar_transito') {
     header('Content-Type: application/json; charset=utf-8');
     $idConductor = (int)($_POST['id_usuario'] ?? 0);
@@ -21,7 +20,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'repor
         exit;
     }
 
-    // Última ubicación GPS del conductor
     $stmtGps = $pdo->prepare("
         SELECT id_ubicacion, latitud, longitud, fecha_hora 
         FROM ubicaciones 
@@ -31,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'repor
     $stmtGps->execute([$idConductor]);
     $gps = $stmtGps->fetch(PDO::FETCH_ASSOC);
 
-    // Guardar historial en la tabla reportes_transito (si existe)
     try {
         $idAdmin = (int)($_SESSION['user']['id_usuario'] ?? $_SESSION['id_usuario'] ?? 1);
         $stmtIns = $pdo->prepare("
@@ -46,10 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'repor
             $observacion
         ]);
     } catch (Throwable $e) {
-        // Si aún no se creó la tabla, permite generar el mensaje de WhatsApp igual
     }
 
-    // Formatear datos (compatible con esquema actual y esquema normalizado 3FN)
     $nombres   = $u['nombres'] ?? $u['nombre'] ?? 'No registrado';
     $apellidos = trim(($u['apellido_paterno'] ?? '') . ' ' . ($u['apellido_materno'] ?? ''));
     $nombreCompleto = trim($nombres . ' ' . $apellidos);
@@ -72,7 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'repor
              . "*Ubicación Actual GPS:* {$ubicacionTexto}\n"
              . "*Observación:* {$observacion}";
 
-    // Leer número desde configuracion (si existe) o usar valor por defecto
     try {
         $stmtTel = $pdo->query("SELECT valor FROM configuracion WHERE clave = 'telefono_transito_whatsapp' LIMIT 1");
         $numeroTransito = preg_replace('/\D+/', '', (string)($stmtTel->fetchColumn() ?: '59170000000'));
@@ -89,7 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'repor
     exit;
 }
 
-// --- CONSULTAR CONDUCTORES CON MÁS DE 4 ALERTAS ---
 $stmtCriticos = $pdo->query("
     SELECT 
         u.*,
@@ -153,13 +146,13 @@ require __DIR__ . '/../layouts/header.php';
                 <?php endforeach; ?>
             </select>
         </div>
-        <div class="col-12">
+        <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-vista-previa>Vista previa</button>
             <button type="submit" class="btn btn-vigia">Descargar PDF</button>
         </div>
     </form>
 </div>
 
-<!-- APARTADO: REPORTAR USUARIOS A TRÁNSITO (> 4 ALERTAS) -->
 <div class="card panel-card p-4 mb-4" style="border: 1px solid rgba(239, 68, 68, 0.45);">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
@@ -208,7 +201,6 @@ require __DIR__ . '/../layouts/header.php';
                                 <a href="https://www.google.com/maps?q=<?= urlencode($cc['latitud'] . ',' . $cc['longitud']) ?>" 
                                    target="_blank" 
                                    class="text-info text-decoration-none small d-inline-flex align-items-center gap-1">
-                                    <!-- Bootstrap Icon: geo-alt-fill -->
                                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-geo-alt-fill text-danger" viewBox="0 0 16 16">
                                         <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/>
                                     </svg>
@@ -229,7 +221,6 @@ require __DIR__ . '/../layouts/header.php';
                                         <?= (int)$cc['total_alertas'] ?>,
                                         <?= htmlspecialchars(json_encode($tieneGps ? ($cc['latitud'] . ', ' . $cc['longitud']) : 'Sin GPS registrado'), ENT_QUOTES) ?>
                                     )">
-                                <!-- Bootstrap Icon: exclamation-triangle-fill -->
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
                                     <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
                                 </svg>
@@ -244,7 +235,6 @@ require __DIR__ . '/../layouts/header.php';
     <?php endif; ?>
 </div>
 
-<!-- APARTADO: ENLACE A PÁGINA OFICIAL DE FACEBOOK DE LA POLICÍA BOLIVIANA -->
 <div class="card panel-card p-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div>
@@ -256,7 +246,6 @@ require __DIR__ . '/../layouts/header.php';
            target="_blank" 
            rel="noopener noreferrer" 
            class="btn btn-primary fw-semibold px-4 d-inline-flex align-items-center gap-2">
-            <!-- Bootstrap Icon: facebook -->
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
                 <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
             </svg>
@@ -266,13 +255,11 @@ require __DIR__ . '/../layouts/header.php';
 </div>
 </div>
 
-<!-- MODAL DE CONFIRMACIÓN DE REPORTE A TRÁNSITO -->
 <div class="modal fade" id="modalTransito" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content" style="background: #0f172a; color: #f8fafc; border: 1px solid rgba(239,68,68,0.5);">
       <div class="modal-header border-secondary">
         <h5 class="modal-title fw-bold text-danger d-flex align-items-center gap-2">
-            <!-- Bootstrap Icon: exclamation-triangle-fill -->
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
                 <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
             </svg>
@@ -297,7 +284,6 @@ require __DIR__ . '/../layouts/header.php';
       <div class="modal-footer border-secondary">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
         <button type="button" id="btnConfirmarTransito" class="btn btn-danger fw-bold d-inline-flex align-items-center gap-2">
-            <!-- Bootstrap Icon: send-fill -->
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-send-fill" viewBox="0 0 16 16">
                 <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/>
             </svg>
@@ -354,5 +340,7 @@ document.getElementById('btnConfirmarTransito')?.addEventListener('click', async
     }
 });
 </script>
+
+<script src="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/js/reporte_vista_previa.js"></script>
 
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

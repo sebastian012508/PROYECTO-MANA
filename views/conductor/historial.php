@@ -25,7 +25,6 @@ $pageTitle = 'Mi historial';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos estáticos con los colores del landing page -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/conductor_neon.css">
 
 <div class="conductor-landing-static">
@@ -73,11 +72,13 @@ require __DIR__ . '/../layouts/header.php';
     <?php endforeach; ?>
    </select>
   </div>
-  <div class="col-12">
+  <div class="col-12 d-flex flex-wrap gap-2">
+   <button type="button" class="btn btn-outline-secondary" data-vista-previa>Vista previa</button>
    <button type="submit" class="btn btn-vigia">Descargar PDF</button>
   </div>
  </form>
 </div>
 <a class="btn btn-outline-secondary mt-3" href="index.php">Volver al panel</a>
 </div>
+<script src="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/js/reporte_vista_previa.js"></script>
 <?php require __DIR__ . '/../layouts/footer.php'; ?>

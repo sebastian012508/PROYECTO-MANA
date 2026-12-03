@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let audioHabilitado = true;
     let audioCtx = null;
 
-    // Desbloquear AudioContext en la primera interacción del usuario con la página
     function desbloquearAudio() {
         if (!audioCtx) {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -36,7 +35,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Emitir tono de alerta + voz "Una nueva alerta se ha activado"
     function reproducirAvisoSonoro() {
         if (!audioHabilitado) return;
 
@@ -44,7 +42,6 @@ document.addEventListener('DOMContentLoaded', function () {
             desbloquearAudio();
             if (audioCtx) {
                 const ahora = audioCtx.currentTime;
-                // Doble pitido de atención
                 [0, 0.22].forEach(function (offset) {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
@@ -59,10 +56,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             }
         } catch (e) {
-            // Ignorar si el navegador aún no permite AudioContext
         }
 
-        // Síntesis de voz en español
         if ('speechSynthesis' in window) {
             try {
                 window.speechSynthesis.cancel();
@@ -72,12 +67,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 mensajeVoz.pitch = 1.0;
                 window.speechSynthesis.speak(mensajeVoz);
             } catch (e) {
-                // Ignorar si speechSynthesis no está disponible
             }
         }
     }
 
-    // Crear tarjeta de notificación en el panel derecho
     function mostrarNotificacionDerecha(alerta) {
         const tarjeta = document.createElement('div');
         tarjeta.className = 'alert alert-danger shadow-lg border border-danger mb-2 p-3';
@@ -115,7 +108,6 @@ document.addEventListener('DOMContentLoaded', function () {
         tarjeta.appendChild(cuerpo);
         contenedor.prepend(tarjeta);
 
-        // Limitar a máximo 5 notificaciones visibles simultáneamente
         while (contenedor.children.length > 5) {
             contenedor.lastElementChild.remove();
         }
@@ -142,7 +134,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 contadorCardAlertas.textContent = String(data.total_alertas);
             }
 
-            // Primera sincronización: solo fijar el ID base sin disparar alertas pasadas
             if (ultimoIdConocido < 0) {
                 ultimoIdConocido = Number(data.ultimo_id) || 0;
                 return;
@@ -156,11 +147,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 reproducirAvisoSonoro();
             }
         } catch (err) {
-            // Reintentar en el siguiente ciclo silenciosamente
         }
     }
 
-    // Iniciar monitoreo en tiempo real cada 1,5 segundos
     verificarNuevasAlertas();
     setInterval(verificarNuevasAlertas, 2000);
 });

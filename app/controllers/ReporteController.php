@@ -1,10 +1,8 @@
 <?php
 require_once __DIR__ . '/../models/ReporteModel.php';
 
-/** Arma el reporte de eventos de somnolencia (lo usan el administrador y el conductor). */
 class ReporteController
 {
-    // Severidad según la duración del cierre de ojos (segundos).
     public const LIMITE_MEDIO = 1.0;
     public const LIMITE_ALTO  = 3.0;
 
@@ -30,10 +28,6 @@ class ReporteController
         ];
     }
 
-    /**
-     * @param array    $entrada        Filtros recibidos por GET.
-     * @param int|null $soloConductor  Si viene, el reporte se limita a ese conductor.
-     */
     public function generar(array $entrada, ?int $soloConductor = null): array
     {
         $filtros = [];

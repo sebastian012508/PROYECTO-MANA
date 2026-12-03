@@ -8,7 +8,6 @@
   overflow: hidden;
 }
 
-/* LADO IZQUIERDO: Imagen */
 .split-left {
   flex: 1.1;
   position: relative;
@@ -72,7 +71,6 @@
   margin: 0;
 }
 
-/* LADO DERECHO: Fondo idéntico al landing page (#0b192c) */
 .split-right {
   flex: 0.9;
   display: flex;
@@ -83,7 +81,6 @@
   border-left: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Tarjeta oscura estilo glass/card de tus métricas del landing */
 .split-right .panel-card {
   width: 100%;
   max-width: 420px;
@@ -106,7 +103,6 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* Inputs oscuros integrados con el tema */
 .split-right .panel-card .form-control {
   background-color: #0b192c;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -120,7 +116,6 @@
   box-shadow: 0 0 0 0.2rem rgba(45, 212, 191, 0.2);
 }
 
-/* Enlace Volver en color turquesa del landing */
 .split-right .panel-card a {
   color: #2dd4bf;
   text-decoration: none;
@@ -130,7 +125,6 @@
   text-decoration: underline;
 }
 
-/* Responsive */
 @media (max-width: 900px) {
   .split-left {
     display: none;
@@ -141,12 +135,10 @@
   }
 }
 
-/* Tonalidad azul oscuro con turquesa por defecto (login.php) */
 body:has(.split-container) {
   background: linear-gradient(135deg, #0b192c 0%, #112236 55%, #0d3b44 100%) !important;
 }
 
-/* Tonalidad celeste neón exclusiva para solicitar_admin.php */
 body:has(.split-celeste) {
   background: linear-gradient(135deg, #00c4eb 0%, #1ce2ff 55%, #009ec2 100%) !important;
 }
@@ -155,21 +147,18 @@ body:has(.split-celeste) {
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45), 0 0 25px rgba(28, 226, 255, 0.35);
 }
 
-/* Mantiene el encabezado superior con su color oscuro original */
 header .container,
 nav .container,
 .navbar .container {
   background-color: transparent !important;
 }
 
-/* Evita fondo blanco en el contenedor principal del cuerpo */
 body:has(.split-container) main,
 body:has(.split-container) > .container,
 body:has(.split-container) > .container-fluid {
   background-color: transparent !important;
   max-width: 100% !important;
 }
-/* Botón ojo en campos de contraseña */
 .input-group .btn-outline-secondary {
   border-color: rgba(255, 255, 255, 0.22) !important;
   background-color: rgba(255, 255, 255, 0.06) !important;
@@ -183,11 +172,6 @@ body:has(.split-container) > .container-fluid {
   background-color: rgba(255, 255, 255, 0.14) !important;
   color: #ffffff !important;
 }
-/* =========================================================
-   LOGIN (solo login.php, clase .auth-login)
-   Tarjeta dividida: imagen a la izquierda y formulario a la derecha,
-   en azul oscuro, sin brillos.
-   ========================================================= */
 body:has(.auth-login) {
   background: #070d19 !important;
 }
@@ -342,7 +326,6 @@ body:has(.auth-login) main {
   opacity: 0.55;
 }
 
-/* Campo de contraseña con el ojo por dentro */
 .auth-login .input-group {
   background: #1b2742;
   border: 1px solid transparent;
@@ -373,7 +356,6 @@ body:has(.auth-login) main {
   color: #ffffff !important;
 }
 
-/* Botón Ingresar: azul sólido, sin brillo */
 .auth-login .btn-vigia {
   height: 52px;
   background: #2f5bd3;
@@ -445,4 +427,28 @@ body:has(.auth-login) main {
   .auth-login .solo-movil {
     display: block !important;
   }
+}
+
+.auth-login .split-right .panel-card .form-select {
+  height: 52px;
+  background-color: #1b2742;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%239fb0c8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #ffffff;
+  padding: 0 2.5rem 0 1rem;
+}
+
+.auth-login .split-right .panel-card .form-select:focus {
+  border-color: rgba(96, 165, 250, 0.7);
+  box-shadow: none;
+}
+
+.auth-login .split-right .panel-card .form-select:invalid {
+  color: #9fb0c8;
+}
+
+.auth-login .split-right .panel-card .form-select option {
+  background: #0f182b;
+  color: #ffffff;
 }

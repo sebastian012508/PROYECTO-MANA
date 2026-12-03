@@ -16,7 +16,6 @@ if ($idConductor <= 0) {
 $vehiculoActual = $vehiculoModel->vehiculoActualConductor($idConductor);
 $todosVehiculos = $vehiculoModel->listarTodos();
 
-// Lista blanca de tipos de problema permitidos
 $tiposProblemaPermitidos = [
     'Falla de llantas'    => 'Falla de llantas (pinchazo, desgaste, presión)',
     'Falta de gasolina'   => 'Falta de gasolina / combustible bajo',
@@ -32,7 +31,6 @@ if (isset($_GET['enviado']) && $_GET['enviado'] === '1') {
     $exito = 'Reporte de falla o novedad enviado correctamente al administrador.';
 }
 
-// Valores por defecto para conservar lo escrito si ocurre un error
 $formData = [
     'id_vehiculo'   => $vehiculoActual ? (int)$vehiculoActual['id_vehiculo'] : 0,
     'tipo_problema' => 'Falla de llantas',
@@ -44,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $formData['tipo_problema'] = trim($_POST['tipo_problema'] ?? '');
     $formData['descripcion']   = trim($_POST['descripcion'] ?? '');
 
-    // Verificar que el ID de vehículo recibido exista realmente en la flota
     $idsVehiculosValidos = array_map(static fn($v) => (int)$v['id_vehiculo'], $todosVehiculos);
 
     if ($formData['id_vehiculo'] <= 0 || !in_array($formData['id_vehiculo'], $idsVehiculosValidos, true)) {
@@ -74,7 +71,6 @@ $pageTitle = 'Reportar Novedades del Vehículo';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos limpios, ordenados y desaturados -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/conductor_neon.css">
 
 <div class="conductor-refined-matte">

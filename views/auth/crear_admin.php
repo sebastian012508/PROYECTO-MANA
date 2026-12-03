@@ -7,9 +7,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $count === 0) {
     $usuario = trim($_POST['usuario'] ?? '');
     $password = $_POST['password'] ?? '';
     if ($nombre !== '' && $usuario !== '' && strlen($password) >= 8) {
-        $stmt = $pdo->prepare("INSERT INTO usuarios(nombre,usuario,password_hash,rol) VALUES(?,?,?,'ADMIN')");
+        $partes = preg_split('/\s+/u', $nombre, 2);
+        $stmt = $pdo->prepare("INSERT INTO usuarios(nombres,apellido_paterno,usuario,password_hash,rol) VALUES(?,?,?,?,'ADMIN')");
         try {
-            $stmt->execute([$nombre,$usuario,password_hash($password,PASSWORD_DEFAULT)]);
+            $stmt->execute([$partes[0], $partes[1] ?? null, $usuario, password_hash($password, PASSWORD_DEFAULT)]);
             $msg = 'Administrador creado. ELIMINA ahora el archivo crear_admin.php.';
             $count = 1;
         } catch (PDOException $e) { $msg = 'No se pudo crear. Verifica que el usuario no exista.'; }

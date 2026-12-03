@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/UsuarioModel.php';
 
-/** Valida credenciales y devuelve el usuario desde la base de datos. */
 class AuthController
 {
     public function __construct(private UsuarioModel $model) {}

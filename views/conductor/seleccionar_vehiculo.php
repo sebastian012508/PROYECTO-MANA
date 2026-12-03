@@ -17,7 +17,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $accion = $_POST['accion'] ?? '';
 
     if ($accion === 'seleccionar' && !empty($_POST['id_vehiculo'])) {
-        // Verificar si el conductor ya tiene un vehículo asignado antes de permitir seleccionar otro
         $vehiculoPrevio = $vehiculoModel->vehiculoActualConductor($idConductor);
         if ($vehiculoPrevio) {
             $_SESSION['flash'] = 'Ya tienes un vehículo asignado. Debes liberarlo antes de seleccionar otro.';
@@ -41,7 +40,6 @@ $pageTitle = 'Seleccionar Vehículo';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Estilos estáticos con los colores del landing page -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/conductor_neon.css">
 
 <div class="conductor-landing-static">
@@ -178,7 +176,6 @@ require __DIR__ . '/../layouts/header.php';
     </div>
 </div>
 
-<!-- MODAL DE SOLO LECTURA PARA OBSERVAR LA IMAGEN DEL VEHÍCULO -->
 <div class="modal fade" id="modalImagenVehiculo" tabindex="-1" aria-labelledby="modalImagenVehiculoLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <div class="modal-content panel-card border border-info" style="background-color: #0b1926; color: #ffffff;">

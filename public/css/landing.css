@@ -11,7 +11,6 @@
     --text-main: #eef3fb;
     --text-muted: #9fb0c8;
 
-    /* Ajusta los colores de Bootstrap usados en la portada al tono azul */
     --bs-info-rgb: 96, 165, 250;
     --bs-primary-rgb: 59, 130, 246;
     --bs-secondary-rgb: 159, 176, 200;
@@ -34,7 +33,6 @@ h1, h2, h3, h4, h5,
     letter-spacing: -0.01em;
 }
 
-/* Navbar: transparente sobre la portada, sólida al bajar */
 .navbar-mana {
     background: transparent;
     border-bottom: 1px solid transparent;
@@ -83,7 +81,6 @@ h1, h2, h3, h4, h5,
     }
 }
 
-/* Portada con la vista del conductor de noche */
 .hero-section {
     min-height: 100vh;
     display: flex;
@@ -123,7 +120,6 @@ h1, h2, h3, h4, h5,
     -webkit-text-fill-color: transparent;
 }
 
-/* Botón principal: azul suave, sin brillo */
 .btn-ps {
     background: rgba(30, 58, 138, 0.55);
     color: #dbeafe;
@@ -147,7 +143,6 @@ h1, h2, h3, h4, h5,
     padding: 10px 26px;
 }
 
-/* Tarjetas */
 .feature-card {
     background: var(--card);
     border: 1px solid var(--line);
@@ -165,7 +160,6 @@ h1, h2, h3, h4, h5,
     box-shadow: 0 20px 40px rgba(29, 78, 216, 0.18);
 }
 
-/* Tarjeta de la portada: vidrio sobre la imagen */
 .hero-section .feature-card {
     background: rgba(8, 16, 32, 0.55);
     border-color: rgba(147, 197, 253, 0.25);
@@ -179,11 +173,7 @@ h1, h2, h3, h4, h5,
     transform: none;
 }
 
-/* En pantallas grandes la tarjeta pasa a una franja compacta abajo a la derecha,
-   sobre el tablero del auto, para dejar ver toda la ciudad */
 @media (min-width: 992px) {
-    /* La columna no debe crear su propio marco de posición para que la tarjeta
-       se ubique respecto a toda la portada */
     .hero-section .reveal:has(.feature-card) {
         transform: none !important;
     }
@@ -242,7 +232,6 @@ h1, h2, h3, h4, h5,
     animation: floatPulse 5s ease-in-out infinite;
 }
 
-/* Animación segura: visible por defecto para que nunca desaparezca si falla el JS */
 .reveal {
     opacity: 1;
     transform: translateY(0);
@@ -260,7 +249,6 @@ h1, h2, h3, h4, h5,
     transform: translateY(0);
 }
 
-/* Secciones inferiores */
 #caracteristicas,
 #noticias {
     scroll-margin-top: 90px;
@@ -309,7 +297,6 @@ h1, h2, h3, h4, h5,
     margin-top: 1rem;
 }
 
-/* Cajas de estadísticas */
 .stat-banner {
     background: linear-gradient(145deg, rgba(14, 26, 48, 0.8), rgba(10, 19, 36, 0.6));
     border: 1px solid var(--line);
@@ -324,7 +311,6 @@ h1, h2, h3, h4, h5,
     border-color: rgba(96, 165, 250, 0.55);
 }
 
-/* Auto 3D */
 .wrapper-auto-3d {
     width: 100%;
     max-width: 750px;

@@ -1,4 +1,3 @@
-"""Motor de cámara: administra el monitoreo y registra sesiones/alertas."""
 import threading
 import time
 from datetime import datetime
@@ -46,7 +45,6 @@ class Camara:
         )
 
     def iniciar(self, user_id):
-        """Arranca el hilo de cámara; la sesión se crea dentro de ese hilo."""
         user_id = int(user_id)
         with self.lock:
             if self.hilo is not None and self.hilo.is_alive():
@@ -76,7 +74,6 @@ class Camara:
                 return False, "No hay un monitoreo activo."
             self.detener.set()
 
-        # Espera fuera del lock para permitir que el hilo termine y actualice estado.
         hilo.join(timeout=8)
         if hilo.is_alive():
             return True, "Se solicitó detener el monitoreo; está finalizando."
@@ -87,7 +84,6 @@ class Camara:
             return dict(self.estado)
 
     def transmitir(self):
-        """Entrega los fotogramas; abrir el video NO inicia ni detiene el detector."""
         ultimo_frame = None
         while True:
             with self.lock:
@@ -98,7 +94,6 @@ class Camara:
                 ultimo_frame = frame
                 yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + frame + b"\r\n"
             elif not hilo_vivo:
-                # No mantiene solicitudes HTTP abiertas cuando el detector está parado.
                 return
             else:
                 time.sleep(0.02)
@@ -122,7 +117,6 @@ class Camara:
         ultimo_pitido = 0.0
 
         def cerrar_alerta_abierta():
-            """Guarda cuánto duró en total el cierre de ojos de la última alerta."""
             nonlocal id_alerta_abierta
             if id_alerta_abierta is None or inicio_cierre is None:
                 id_alerta_abierta = None
@@ -138,12 +132,10 @@ class Camara:
             id_alerta_abierta = None
 
         try:
-            # La cámara se abre primero. No se crea una sesión si no hay cámara.
             cap = cv2.VideoCapture(CAMERA_INDEX, cv2.CAP_DSHOW)
             if not cap.isOpened():
                 raise RuntimeError("No se pudo abrir la cámara. Verifica permisos y CAMERA_INDEX.")
 
-            # No se permite ejecutar una sesión sin conexión a la base de datos.
             try:
                 db = self._conectar_db()
                 cursor = db.cursor()
@@ -209,8 +201,6 @@ class Camara:
                         cerrados = time.monotonic() - inicio_cierre
                         alerta = cerrados >= DROWSY_SECONDS
 
-                        # Un registro por episodio de cierre prolongado. El pitido puede
-                        # repetirse, pero no se insertan filas duplicadas por cada pitido.
                         if alerta and not alerta_guardada:
                             try:
                                 cursor.execute(
