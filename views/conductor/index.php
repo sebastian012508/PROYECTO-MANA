@@ -17,9 +17,7 @@ $pageTitle = 'Panel conductor';
 require __DIR__ . '/../layouts/header.php';
 ?>
 
-<!-- Leaflet para designar punto de inicio y llegada en el mapa -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<!-- Estilos Neón exclusivos para el panel del conductor -->
 <link rel="stylesheet" href="<?= htmlspecialchars(APP_BASE_URL) ?>/public/css/conductor_neon.css">
 
 <div class="conductor-neon-scope">
@@ -78,7 +76,6 @@ require __DIR__ . '/../layouts/header.php';
 <div class="alert alert-warning mb-0"><strong>Seguridad:</strong> este detector es un prototipo de asistencia. No sustituye el descanso, la supervisión ni las medidas de seguridad vial.</div>
 </div>
 
-<!-- MODAL PARA DESIGNAR PUNTO DE INICIO Y PUNTO DE LLEGADA EN EL MAPA -->
 <div class="modal fade" id="modalDesignarRuta" tabindex="-1" aria-labelledby="modalDesignarRutaLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content panel-card border border-info">
@@ -255,7 +252,6 @@ require __DIR__ . '/../layouts/header.php';
 })();
 </script>
 <script>
-// Designar punto de inicio y llegada en el mapa y finalizar recorrido.
 (function () {
     const btnDesignar = document.getElementById('btn-designar-ruta');
     const btnFinalizar = document.getElementById('btn-finalizar-recorrido');
@@ -362,7 +358,6 @@ require __DIR__ . '/../layouts/header.php';
                 txtDistancia.textContent = `Distancia estimada: ${metricasRuta.distancia_km} km · Tiempo aprox.: ${metricasRuta.duracion_min} min`;
             }
         } catch (e) {
-            // Si no hay conexión con OSRM, conserva la línea directa entre inicio y llegada
         }
     }
 
@@ -479,7 +474,6 @@ require __DIR__ . '/../layouts/header.php';
         }
     });
 
-    // Consulta si el conductor ya tiene una ruta activa al cargar la vista
     fetch('ruta.php', { cache: 'no-store', credentials: 'same-origin' })
         .then(r => r.json())
         .then(d => { if (d.ok) refrescarEstadoRuta(d.ruta); })

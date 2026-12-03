@@ -109,7 +109,6 @@ $claseSeveridad = ['Alto' => 'sev-alto', 'Medio' => 'sev-medio', 'Bajo' => 'sev-
   <table class="eventos">
     <thead>
       <tr>
-        <th>ID Evento</th>
         <th>Fecha y hora</th>
         <th>Nombre del chofer</th>
         <th>Placa vehículo</th>
@@ -121,7 +120,6 @@ $claseSeveridad = ['Alto' => 'sev-alto', 'Medio' => 'sev-medio', 'Bajo' => 'sev-
     <tbody>
       <?php foreach ($reporte['eventos'] as $i => $ev): ?>
         <tr class="<?= $i % 2 === 1 ? 'par' : '' ?>">
-          <td>#<?= (int)$ev['id'] ?></td>
           <td><?= $e($ev['fecha']) ?></td>
           <td><?= $e($ev['chofer']) ?></td>
           <td><?= $e($ev['placa']) ?></td>

@@ -20,7 +20,6 @@ function responderRuta(int $codigo, array $payload): void
 $idUsuario = (int)$_SESSION['id_usuario'];
 
 try {
-    // Asegura existencia de la tabla si aún no se corrió el SQL manual
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS rutas_conductor (
             id_ruta INT AUTO_INCREMENT PRIMARY KEY,
@@ -74,7 +73,6 @@ try {
         responderRuta(200, ['ok' => true, 'message' => 'Recorrido finalizado.']);
     }
 
-    // Acción: iniciar / designar ruta
     $oLat = $datos['origen_lat'] ?? null;
     $oLng = $datos['origen_lng'] ?? null;
     $dLat = $datos['destino_lat'] ?? null;
@@ -98,7 +96,6 @@ try {
     $distanciaKm = (isset($datos['distancia_km']) && is_numeric($datos['distancia_km'])) ? (float)$datos['distancia_km'] : null;
     $duracionMin = (isset($datos['duracion_min']) && is_numeric($datos['duracion_min'])) ? (float)$datos['duracion_min'] : null;
 
-    // Cierra cualquier ruta anterior abierta del mismo conductor antes de crear la nueva
     $pdo->prepare("UPDATE rutas_conductor SET estado = 'FINALIZADA', fecha_fin = NOW() WHERE id_usuario = ? AND estado = 'EN_CURSO'")
         ->execute([$idUsuario]);
 

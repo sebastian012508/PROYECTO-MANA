@@ -69,9 +69,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['accion'] ?? '') === 'repor
 
     try {
         $stmtTel = $pdo->query("SELECT valor FROM configuracion WHERE clave = 'telefono_transito_whatsapp' LIMIT 1");
-        $numeroTransito = preg_replace('/\D+/', '', (string)($stmtTel->fetchColumn() ?: '59170000000'));
+        $numeroTransito = preg_replace('/\D+/', '', (string)($stmtTel->fetchColumn() ?: '59172035803'));
     } catch (Throwable $e) {
-        $numeroTransito = "59170000000";
+        $numeroTransito = "59172035803";
     }
 
     $whatsappUrl = "https://wa.me/{$numeroTransito}?text=" . urlencode($mensaje);

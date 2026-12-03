@@ -74,7 +74,7 @@ require __DIR__ . '/../layouts/header.php';
  <div class="collapse show mt-3" id="collapseSesionesRecientes">
   <?php if ($sesiones): ?>
    <div class="mb-2">
-    <input type="text" id="filtroSesionesRecientes" class="form-control form-control-sm" placeholder="Filtrar por conductor, ID o estado...">
+    <input type="text" id="filtroSesionesRecientes" class="form-control form-control-sm" placeholder="Filtrar por conductor o estado...">
    </div>
   <?php endif; ?>
 
@@ -82,7 +82,6 @@ require __DIR__ . '/../layouts/header.php';
    <table class="table align-middle mb-0" id="tablaSesionesRecientes">
     <thead style="position: sticky; top: 0; background: #0f172a; z-index: 1;">
      <tr>
-      <th>ID</th>
       <th>Conductor</th>
       <th>Inicio</th>
       <th>Duración (s)</th>
@@ -93,7 +92,6 @@ require __DIR__ . '/../layouts/header.php';
     <tbody>
      <?php foreach ($sesiones as $s): ?>
       <tr>
-       <td>#<?= (int)$s['id_sesion'] ?></td>
        <td><?= htmlspecialchars($s['nombre']) ?></td>
        <td><?= htmlspecialchars($s['fecha_inicio']) ?></td>
        <td><?= $s['duracion_segundos'] === null ? '—' : (int)$s['duracion_segundos'] ?></td>
@@ -102,7 +100,7 @@ require __DIR__ . '/../layouts/header.php';
       </tr>
      <?php endforeach; ?>
      <?php if (!$sesiones): ?>
-      <tr><td colspan="6" class="text-center muted">Todavía no hay sesiones registradas.</td></tr>
+      <tr><td colspan="5" class="text-center muted">Todavía no hay sesiones registradas.</td></tr>
      <?php endif; ?>
     </tbody>
    </table>
